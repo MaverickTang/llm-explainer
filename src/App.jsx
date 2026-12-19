@@ -1,0 +1,392 @@
+import { useEffect, useState } from 'react';
+import {
+  Binary,
+  BookMarked,
+  BookOpen,
+  CheckCircle2,
+  Database,
+  Grid3X3,
+  Layers,
+  Map,
+  MessageSquareHeart,
+  Sparkles,
+} from 'lucide-react';
+import NeuralBasicsStage from './components/stages/NeuralBasicsStage.jsx';
+import TokenizerStage from './components/stages/TokenizerStage.jsx';
+import AttentionStage from './components/stages/AttentionStage.jsx';
+import TransformerBlockStage from './components/stages/TransformerBlockStage.jsx';
+import KvCacheStage from './components/stages/KvCacheStage.jsx';
+import LifecycleStage from './components/stages/LifecycleStage.jsx';
+import { GlobalPipelineMap } from './components/PipelineMap.jsx';
+import ChapterQuiz from './components/ChapterQuiz.jsx';
+import GlossaryModal from './components/GlossaryModal.jsx';
+
+const COMPLETED_STORAGE_KEY = 'llm-explainer-completed-v1';
+const MAPS_STORAGE_KEY = 'llm-explainer-show-maps-v1';
+
+const CHAPTERS = [
+  {
+    id: 'ch1',
+    num: '第 1 章',
+    title: '零基础入门：文字接龙与神经网络',
+    short: '神经网络基础',
+    icon: Sparkles,
+    lead: '就算从未读过任何深度学习论文也没关系。先看懂大模型最本质的游戏——文字接龙，再亲手拨动滑块体验神经元、权重参数与矩阵乘法。',
+    analogy: '大模型其实就是一个装了几十亿个可调“经验旋钮（权重）”的超级文字接龙机器：训练时调好旋钮，推理时照着算答案。',
+    Stage: NeuralBasicsStage,
+    quiz: {
+      question: '神经网络里如果没有 ReLU / SiLU 这种“非线性激活函数”，只靠矩阵乘法堆叠 100 层会怎样？',
+      options: [
+        '效果比 1 层强 100 倍',
+        '数学上等价于只有 1 层线性计算，学不会复杂语言逻辑',
+        '模型会自动进入训练模式修改权重',
+      ],
+      answerIndex: 1,
+      explanation: '多个线性矩阵连乘依然是一个线性矩阵 W₂(W₁x) = (W₂W₁)x，只有加上非线性开关才能表达复杂规则。',
+    },
+  },
+  {
+    id: 'ch2',
+    num: '第 2 章',
+    title: '文本如何变成数字？',
+    short: '分词与词向量',
+    icon: Binary,
+    lead: '电脑不认识汉字和英文。这一章带你走过“分词 → 查编号 → 查词向量（Embedding）→ 叠成矩阵行 → 加上位置信息”的全过程。',
+    analogy: '好比把汉字查字典换成一串固定长度的坐标：意思相近的词坐标更靠近，1 个词占矩阵的 1 行，4 个词就叠成 4 行。',
+    Stage: TokenizerStage,
+    quiz: {
+      question: '为什么现代大模型普遍使用 BPE 子词切分，而不是按单个字母/汉字或按整个词典切分？',
+      options: [
+        '高频词整块算 1 个 Token 省长度，生僻词拆成常见碎片永不报错',
+        '因为 GPU 只能处理英文字母，不能处理汉字',
+        '为了把 Token 数量变得越多越好',
+      ],
+      answerIndex: 0,
+      explanation: '子词切分在词表大小和序列长度之间取得最佳平衡，任何没见过的生僻词或新造词都能拆成已知子词处理。',
+    },
+  },
+  {
+    id: 'ch3',
+    num: '第 3 章',
+    title: 'Transformer 的灵魂：自注意力',
+    short: 'Q/K/V 与掩码',
+    icon: Grid3X3,
+    lead: '用真实可算的小矩阵把 Transformer 最核心的 Self-Attention 机制一步步跑通：Q、K、V 是什么？为什么要转置 Kᵀ 并除以 √d？因果掩码为什么挡住右上角？',
+    analogy: '像去图书馆查资料：Query 是搜索关键词，Key 是书脊标签，Value 是书里的内容，因果掩码防止你提前偷看答案。',
+    Stage: AttentionStage,
+    quiz: {
+      question: '在 Self-Attention 中，计算相似度分数 Q·Kᵀ 时为什么要“转置 K”并“除以 √d”？',
+      options: [
+        '转置把每个词翻成列以对齐特征维做点积；除以 √d 防止高维点积爆炸导致 Softmax 极端化',
+        '转置是为了打乱词序；除以 √d 是为了把所有分数都变成 0',
+        '只是编程习惯，不转置也不影响计算',
+      ],
+      answerIndex: 0,
+      explanation: '[N, d] × [d, N] 才能消掉中间的特征维 d 得到 [N, N] 关联度表；而 d 维累加的方差为 d，除以 √d 能把标准差拉回 1。',
+    },
+  },
+  {
+    id: 'ch4',
+    num: '第 4 章',
+    title: '搭成完整大模型',
+    short: '残差、FFN 与选词',
+    icon: Layers,
+    lead: 'Attention 只是积木之一。看清 RMSNorm、残差连接与前馈网络（FFN）如何堆叠几十层，以及末尾如何给整本词表打分并决定选哪个字。',
+    analogy: 'Attention 让词与词开会交流，FFN 让每个词自己闭门思考，最后由 LM Head 给整本词典的每个候选词打分。',
+    Stage: TransformerBlockStage,
+    quiz: {
+      question: '聊天设置里的 Temperature（温度）调高时，会发生什么变化？',
+      options: [
+        '模型权重会被临时修改',
+        '高分词与次高分词之间的概率差距缩小，回答更有创意但也更容易发散',
+        '模型推理速度直接翻倍',
+      ],
+      answerIndex: 1,
+      explanation: 'Softmax 前会把 Logits 除以温度 T：T 越大各候选词分差越小，次高分词被抽中的几率随之升高。',
+    },
+  },
+  {
+    id: 'ch5',
+    num: '第 5 章',
+    title: '为什么是一个字一个字蹦出来？',
+    short: 'Prefill 与 KV Cache',
+    icon: Database,
+    lead: '为什么提问后总是先停顿零点几秒，然后回答一个字一个字地出现？看懂两阶段推理与 KV Cache 如何避免重复计算，以及显存带宽瓶颈。',
+    analogy: 'Prefill 是先通读整道题干并记好笔记（KV Cache）；Decode 是每次只写 1 个字，却要搬整本百科全书对照笔记。',
+    Stage: KvCacheStage,
+    quiz: {
+      question: '开启 KV Cache 后，在 Decode 阶段每生成 1 个新字需要给模型送入几行输入矩阵？',
+      options: [
+        '必须把从头到尾的所有历史词全部重算一遍',
+        '只需要送入刚刚生成的那 1 行新词，历史 K/V 直接从缓存槽位读取',
+        '0 行，完全不需要算矩阵乘法',
+      ],
+      answerIndex: 1,
+      explanation: '历史的 Key 和 Value 已存进 KV Cache，Decode 只需拿新词的 Q [1, d] 去点乘缓存的 K_cacheᵀ [d, L] 即可。',
+    },
+  },
+  {
+    id: 'ch6',
+    num: '第 6 章',
+    title: '从“会接龙”到“好用的 AI 助手”',
+    short: '对齐、幻觉与推理',
+    icon: MessageSquareHeart,
+    lead: '为什么刚预训练完的模型不会好好聊天？搞懂预训练、SFT 与 RLHF 三阶段养成，看清“上下文窗口”“幻觉”“RAG”，以及现代模型的思维链（CoT）与 Agent 工具调用。',
+    analogy: '预训练像读完万卷书的博学者，SFT 教他学会“问答礼仪”，RLHF 教他说话条理诚实，而 CoT 则是让他先在草稿纸上演算再作答。',
+    Stage: LifecycleStage,
+    quiz: {
+      question: '为什么“思维链（CoT，先写出推理步骤再给答案）”能明显提高大模型做数学或逻辑题的准确率？',
+      options: [
+        '因为模型在写草稿时偷偷上网查了答案',
+        '把中间推理过程写进上下文，相当于多跑了很多轮前向计算，让后续预测能直接参考前面算出的中间结论',
+        '因为开启 CoT 后模型会自动把权重改成高精度',
+      ],
+      answerIndex: 1,
+      explanation: 'Transformer 单次前向深度固定；通过 CoT 吐出中间步骤，模型把难问题拆解成多步接龙，每一步都能在上下文里引用上一步的结果。',
+    },
+  },
+];
+
+function readJsonStorage(key, fallback) {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export default function App() {
+  const [activeId, setActiveId] = useState('ch1');
+  const [completed, setCompleted] = useState(() => readJsonStorage(COMPLETED_STORAGE_KEY, {}));
+  const [showAllMaps, setShowAllMaps] = useState(() => readJsonStorage(MAPS_STORAGE_KEY, true));
+  const [glossaryOpen, setGlossaryOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(COMPLETED_STORAGE_KEY, JSON.stringify(completed));
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
+  }, [completed]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(MAPS_STORAGE_KEY, JSON.stringify(showAllMaps));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [showAllMaps]);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveId(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: 0.05 },
+    );
+
+    CHAPTERS.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  const scrollTo = (id) => {
+    setActiveId(id);
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const doneCount = CHAPTERS.filter((ch) => Boolean(completed[ch.id])).length;
+  const pct = Math.round((doneCount / CHAPTERS.length) * 100);
+
+  return (
+    <div className="app-shell">
+      <nav className="mobile-nav" aria-label="章节导航">
+        <button
+          type="button"
+          className="mobile-pill glossary-pill"
+          onClick={() => setGlossaryOpen(true)}
+        >
+          <BookMarked size={13} />
+          <span>术语速查</span>
+        </button>
+        {CHAPTERS.map((ch) => (
+          <button
+            key={ch.id}
+            type="button"
+            className={`mobile-pill ${activeId === ch.id ? 'active' : ''}`}
+            onClick={() => scrollTo(ch.id)}
+          >
+            <span>{ch.num}</span>
+            <span>{ch.short}</span>
+          </button>
+        ))}
+      </nav>
+
+      <div className="main-layout">
+        <aside className="sidebar">
+          <div className="sidebar-title">
+            <span>学习路线</span>
+            <span className="mono">{doneCount}/{CHAPTERS.length}</span>
+          </div>
+          <div className="progress-track">
+            <div className="progress-fill" style={{ width: `${pct}%` }} />
+          </div>
+
+          <div className="nav-list">
+            {CHAPTERS.map((ch) => {
+              const Icon = ch.icon;
+              const isDone = Boolean(completed[ch.id]);
+              return (
+                <button
+                  key={ch.id}
+                  type="button"
+                  className={`nav-item ${activeId === ch.id ? 'active' : ''}`}
+                  onClick={() => scrollTo(ch.id)}
+                >
+                  <Icon size={16} className="nav-icon" />
+                  <span className="nav-item-text">
+                    <span className="nav-item-num">{ch.num}</span>
+                    <span className="nav-item-label">{ch.title}</span>
+                  </span>
+                  {isDone && <CheckCircle2 size={15} className="nav-done" />}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="sidebar-tools">
+            <button
+              type="button"
+              className="ctrl-btn"
+              style={{ width: '100%', justifyContent: 'center' }}
+              onClick={() => setGlossaryOpen(true)}
+            >
+              <BookMarked size={14} /> 术语速查词典
+            </button>
+            <button
+              type="button"
+              className="ctrl-btn"
+              style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}
+              onClick={() => setShowAllMaps((v) => !v)}
+            >
+              <Map size={14} /> {showAllMaps ? '全部收起章内总图' : '全部展开章内总图'}
+            </button>
+          </div>
+
+          <div className="legend-box">
+            <div className="sidebar-title" style={{ marginBottom: 4 }}>
+              <span>全局色彩图例</span>
+            </div>
+            <div className="legend-grid">
+              <span className="legend-chip" style={{ color: 'var(--q-color)', background: 'var(--q-bg)', borderColor: 'var(--q-border)' }}>
+                Q · 查询/输入行
+              </span>
+              <span className="legend-chip" style={{ color: 'var(--k-color)', background: 'var(--k-bg)', borderColor: 'var(--k-border)' }}>
+                K · 索引键
+              </span>
+              <span className="legend-chip" style={{ color: 'var(--v-color)', background: 'var(--v-bg)', borderColor: 'var(--v-border)' }}>
+                V · 语义值
+              </span>
+              <span className="legend-chip" style={{ color: 'var(--kv-color)', background: 'var(--kv-bg)', borderColor: 'var(--kv-border)' }}>
+                KV Cache
+              </span>
+            </div>
+          </div>
+        </aside>
+
+        <main className="content-col">
+          <header className="hero-card">
+            <div className="hero-top-row">
+              <div className="hero-badge">
+                <BookOpen size={14} /> 零基础交互图解 · 纯静态网站（可直接部署 GitHub Pages）
+              </div>
+              <button
+                type="button"
+                className="ctrl-btn"
+                style={{ fontSize: 12.5 }}
+                onClick={() => setGlossaryOpen(true)}
+              >
+                <BookMarked size={14} /> 术语速查词典
+              </button>
+            </div>
+            <h1>大语言模型（LLM）是怎么工作的？</h1>
+            <p className="hero-sub">
+              即使以前完全没接触过神经网络和 Transformer，也能顺着这 6 章可一步步播放的交互动画，彻底搞懂：神经网络权重是什么、文字如何变成矩阵、Self-Attention 怎么算、聊天时 Prefill 与 KV Cache 如何运转，以及 AI 助手是如何练成的。
+            </p>
+            <GlobalPipelineMap activeChapterId={activeId} onSelectChapter={scrollTo} animateFlow />
+          </header>
+
+          {CHAPTERS.map((ch) => {
+            const { Stage } = ch;
+            const isDone = Boolean(completed[ch.id]);
+            return (
+              <section key={ch.id} id={ch.id} className="chapter-section">
+                <div className="chapter-header">
+                  <div>
+                    <div className="chapter-kicker">
+                      {ch.num} · {ch.short}
+                    </div>
+                    <h2>{ch.title}</h2>
+                  </div>
+                  <button
+                    type="button"
+                    className="ctrl-btn"
+                    onClick={() =>
+                      setCompleted((prev) => ({ ...prev, [ch.id]: !prev[ch.id] }))
+                    }
+                    style={
+                      isDone
+                        ? {
+                            background: 'var(--ok-bg)',
+                            borderColor: 'var(--ok-border)',
+                            color: 'var(--ok-color)',
+                          }
+                        : undefined
+                    }
+                  >
+                    <CheckCircle2 size={14} />
+                    {isDone ? '已掌握本章' : '标记已掌握'}
+                  </button>
+                </div>
+
+                <p className="chapter-lead">{ch.lead}</p>
+                <div className="analogy-box">
+                  <strong>生活类比：</strong> {ch.analogy}
+                </div>
+
+                <Stage
+                  onJumpChapter={scrollTo}
+                  globalExpanded={showAllMaps}
+                  onStepVisited={() =>
+                    setCompleted((prev) => (prev[ch.id] ? prev : { ...prev, [ch.id]: true }))
+                  }
+                />
+
+                <ChapterQuiz quiz={ch.quiz} />
+              </section>
+            );
+          })}
+
+          <footer className="site-footer">
+            大语言模型工作原理零基础交互指南 · 基于 React + Vite 构建（执行 <code>npm run build</code> 即可生成纯静态 <code>dist/</code> 部署至 GitHub Pages）
+          </footer>
+        </main>
+      </div>
+
+      <GlossaryModal
+        open={glossaryOpen}
+        onClose={() => setGlossaryOpen(false)}
+        onJumpChapter={scrollTo}
+      />
+    </div>
+  );
+}
