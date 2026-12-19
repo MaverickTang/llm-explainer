@@ -88,8 +88,8 @@ export function GlobalPipelineMap({
     const active = isNodeActive(nodeId, chId) || isFlowHit(nodeId);
     const dimmed = compact && !isNodeActive(nodeId, chId);
     return {
-      fill: active ? activeFill : dimmed ? '#f8fafc' : baseFill,
-      stroke: active ? activeStroke : dimmed ? '#cbd5e1' : stroke,
+      fill: active ? activeFill : dimmed ? '#111113' : baseFill,
+      stroke: active ? activeStroke : dimmed ? '#26262b' : stroke,
       strokeWidth: isFlowHit(nodeId) ? 3 : active ? 2.6 : 1.4,
       transition: 'all 0.22s ease',
     };
@@ -172,7 +172,7 @@ export function GlobalPipelineMap({
               markerHeight="6"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748b" />
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7a7873" />
             </marker>
             <marker
               id={mTeal}
@@ -183,7 +183,7 @@ export function GlobalPipelineMap({
               markerHeight="6"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0d9488" />
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4fd1c5" />
             </marker>
             <marker
               id={mBlue}
@@ -194,7 +194,7 @@ export function GlobalPipelineMap({
               markerHeight="6"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563eb" />
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7ab3f8" />
             </marker>
             <marker
               id={mAmber}
@@ -205,19 +205,19 @@ export function GlobalPipelineMap({
               markerHeight="6"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#d97706" />
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#eab354" />
             </marker>
           </defs>
 
           {/* Band 1: Top Autoregressive Loop (y: 10..64) */}
-          <text x="500" y="20" textAnchor="middle" fontSize="11.5" fontWeight="600" fill="#0f766e">
+          <text x="500" y="20" textAnchor="middle" fontSize="11.5" fontWeight="600" fill="#4fd1c5">
             自回归循环：每生成 1 个新词，拼回输入末尾继续猜下 1 个词
           </text>
 
           <path
             d="M 949 136 L 949 54 Q 949 46 941 46 L 194 46 Q 186 46 186 54 L 186 102"
             fill="none"
-            stroke="#0d9488"
+            stroke="#4fd1c5"
             strokeWidth={isFlowHit('decode_loop') ? '2.6' : '1.8'}
             strokeDasharray="6 4"
             className={isFlowHit('decode_loop') ? 'flow-edge-active' : ''}
@@ -238,9 +238,9 @@ export function GlobalPipelineMap({
               width="220"
               height="28"
               rx="14"
-              style={nodeStyle('decode_loop', 'ch5', '#f0fdfa', '#ccfbf1', '#5eead4', '#0d9488')}
+              style={nodeStyle('decode_loop', 'ch5', '#0f2222', '#163333', '#24635f', '#4fd1c5')}
             />
-            <text x="567" y="50" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#0f766e">
+            <text x="567" y="50" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#4fd1c5">
               ⑤ Prefill / Decode 循环
             </text>
           </g>
@@ -254,12 +254,12 @@ export function GlobalPipelineMap({
               width="80"
               height="72"
               rx="10"
-              fill={isFlowHit('input') ? '#e7e5e0' : '#f4f2ec'}
-              stroke={isFlowHit('input') ? '#18181b' : '#d4cfc4'}
+              fill={isFlowHit('input') ? '#222226' : '#17171a'}
+              stroke={isFlowHit('input') ? '#f2efe9' : '#2d2d33'}
               strokeWidth={isFlowHit('input') ? '2.6' : '1.4'}
               style={{ transition: 'all 0.22s ease' }}
             />
-            <text x="54" y="148" textAnchor="middle" fontSize="12" fontWeight="700" fill="#18181b">
+            <text x="54" y="148" textAnchor="middle" fontSize="12" fontWeight="700" fill="#f2efe9">
               原始文本
             </text>
             <text
@@ -267,11 +267,11 @@ export function GlobalPipelineMap({
               y="167"
               textAnchor="middle"
               fontSize={flowInputText.length > 6 ? '9.5' : '11'}
-              fill="#52525b"
+              fill="#a19f9a"
             >
               {flowInputText}
             </text>
-            <text x="54" y="184" textAnchor="middle" fontSize="10" fill="#71717a">
+            <text x="54" y="184" textAnchor="middle" fontSize="10" fill="#7a7873">
               用户提问
             </text>
           </g>
@@ -282,7 +282,7 @@ export function GlobalPipelineMap({
             y1="160"
             x2="112"
             y2="160"
-            stroke={isFlowHit('input') || isFlowHit('tokenize') ? '#2563eb' : '#64748b'}
+            stroke={isFlowHit('input') || isFlowHit('tokenize') ? '#7ab3f8' : '#7a7873'}
             strokeWidth={isFlowHit('input') || isFlowHit('tokenize') ? '2.2' : '1.6'}
             markerEnd={`url(#${mArrow})`}
           />
@@ -301,18 +301,18 @@ export function GlobalPipelineMap({
               width="140"
               height="108"
               rx="12"
-              style={nodeStyle('tokenize', 'ch2', '#eff6ff', '#dbeafe', '#93c5fd', '#2563eb')}
+              style={nodeStyle('tokenize', 'ch2', '#131c2b', '#1b2940', '#355582', '#7ab3f8')}
             />
-            <text x="186" y="131" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#1d4ed8">
+            <text x="186" y="131" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#7ab3f8">
               ② 分词 &amp; 词向量
             </text>
-            <text x="186" y="151" textAnchor="middle" fontSize="11" fill="#334155">
+            <text x="186" y="151" textAnchor="middle" fontSize="11" fill="#a19f9a">
               Token → ID → 查表
             </text>
-            <text x="186" y="169" textAnchor="middle" fontSize="11" fill="#334155">
+            <text x="186" y="169" textAnchor="middle" fontSize="11" fill="#a19f9a">
               + 位置编码
             </text>
-            <text x="186" y="194" textAnchor="middle" fontSize="11" fontWeight="700" fill="#2563eb">
+            <text x="186" y="194" textAnchor="middle" fontSize="11" fontWeight="700" fill="#7ab3f8">
               矩阵 X: [N, d]
             </text>
           </g>
@@ -323,7 +323,7 @@ export function GlobalPipelineMap({
             y1="166"
             x2="300"
             y2="166"
-            stroke={isFlowHit('rmsnorm') ? '#2563eb' : '#64748b'}
+            stroke={isFlowHit('rmsnorm') ? '#7ab3f8' : '#7a7873'}
             strokeWidth={isFlowHit('rmsnorm') ? '2.2' : '1.6'}
             markerEnd={`url(#${mArrow})`}
           />
@@ -335,13 +335,13 @@ export function GlobalPipelineMap({
             width="490"
             height="186"
             rx="14"
-            fill="#ffffff"
-            fillOpacity="0.72"
-            stroke={blockContainerActive ? '#7c3aed' : '#cbd5e1'}
+            fill="#121214"
+            fillOpacity="0.88"
+            stroke={blockContainerActive ? '#b497f8' : '#2d2d33'}
             strokeWidth={blockContainerActive ? '1.8' : '1.4'}
             strokeDasharray="6 4"
           />
-          <text x="296" y="95" fontSize="11.5" fontWeight="700" fill="#475569">
+          <text x="296" y="95" fontSize="11.5" fontWeight="700" fill="#a19f9a">
             Transformer Block × N 层堆叠（核心计算模块）
           </text>
 
@@ -356,7 +356,7 @@ export function GlobalPipelineMap({
             <path
               d="M 294 166 L 294 118 L 558 118 L 558 150"
               fill="none"
-              stroke="#2563eb"
+              stroke="#7ab3f8"
               strokeWidth={isNodeActive('residual', 'ch4') || isFlowHit('residual') ? '2.2' : '1.4'}
               strokeDasharray="4 3"
               className={isFlowHit('residual') ? 'flow-edge-active' : ''}
@@ -368,9 +368,9 @@ export function GlobalPipelineMap({
               width="68"
               height="18"
               rx="9"
-              style={nodeStyle('residual', 'ch4', '#ffffff', '#eff6ff', '#bfdbfe', '#2563eb')}
+              style={nodeStyle('residual', 'ch4', '#121214', '#131c2b', '#355582', '#7ab3f8')}
             />
-            <text x="426" y="121" textAnchor="middle" fontSize="10" fontWeight="700" fill="#2563eb">
+            <text x="426" y="121" textAnchor="middle" fontSize="10" fontWeight="700" fill="#7ab3f8">
               残差 (+x)
             </text>
           </g>
@@ -389,12 +389,12 @@ export function GlobalPipelineMap({
               width="78"
               height="52"
               rx="9"
-              style={nodeStyle('rmsnorm', 'ch4', '#f8fafc', '#dbeafe', '#cbd5e1', '#2563eb')}
+              style={nodeStyle('rmsnorm', 'ch4', '#17171a', '#1b2940', '#2d2d33', '#7ab3f8')}
             />
-            <text x="343" y="162" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#1e293b">
+            <text x="343" y="162" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#f2efe9">
               RMSNorm
             </text>
-            <text x="343" y="179" textAnchor="middle" fontSize="10" fill="#64748b">
+            <text x="343" y="179" textAnchor="middle" fontSize="10" fill="#7a7873">
               归一化
             </text>
           </g>
@@ -404,7 +404,7 @@ export function GlobalPipelineMap({
             y1="166"
             x2="396"
             y2="166"
-            stroke={isFlowHit('attention') ? '#7c3aed' : '#64748b'}
+            stroke={isFlowHit('attention') ? '#b497f8' : '#7a7873'}
             strokeWidth={isFlowHit('attention') ? '2.2' : '1.5'}
             markerEnd={`url(#${mArrow})`}
           />
@@ -423,15 +423,15 @@ export function GlobalPipelineMap({
               width="132"
               height="64"
               rx="10"
-              style={nodeStyle('attention', 'ch3', '#f5f3ff', '#ede9fe', '#c4b5fd', '#7c3aed')}
+              style={nodeStyle('attention', 'ch3', '#1b1629', '#271f3d', '#533e85', '#b497f8')}
             />
-            <text x="466" y="155" textAnchor="middle" fontSize="12" fontWeight="700" fill="#6d28d9">
+            <text x="466" y="155" textAnchor="middle" fontSize="12" fontWeight="700" fill="#b497f8">
               ③ Self-Attention
             </text>
-            <text x="466" y="172" textAnchor="middle" fontSize="10.5" fill="#4c1d95">
+            <text x="466" y="172" textAnchor="middle" fontSize="10.5" fill="#a796cf">
               Q·Kᵀ/√d → Mask
             </text>
-            <text x="466" y="188" textAnchor="middle" fontSize="10" fill="#6d28d9">
+            <text x="466" y="188" textAnchor="middle" fontSize="10" fill="#b497f8">
               Softmax · V
             </text>
           </g>
@@ -442,7 +442,7 @@ export function GlobalPipelineMap({
             y1="201"
             x2="466"
             y2="215"
-            stroke="#0d9488"
+            stroke="#4fd1c5"
             strokeWidth={isFlowHit('kvcache') ? '2.4' : '1.6'}
             markerStart={`url(#${mTeal})`}
             markerEnd={`url(#${mTeal})`}
@@ -462,12 +462,12 @@ export function GlobalPipelineMap({
               width="156"
               height="36"
               rx="9"
-              style={nodeStyle('kvcache', 'ch5', '#f0fdfa', '#ccfbf1', '#5eead4', '#0d9488')}
+              style={nodeStyle('kvcache', 'ch5', '#0f2222', '#163333', '#24635f', '#4fd1c5')}
             />
-            <text x="466" y="234" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#0f766e">
+            <text x="466" y="234" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#4fd1c5">
               ⑤ KV Cache 历史缓存
             </text>
-            <text x="466" y="248" textAnchor="middle" fontSize="10" fill="#115e59">
+            <text x="466" y="248" textAnchor="middle" fontSize="10" fill="#7dbdb6">
               读写历史 K / V 槽位
             </text>
           </g>
@@ -478,7 +478,7 @@ export function GlobalPipelineMap({
             y1="166"
             x2="543"
             y2="166"
-            stroke={isFlowHit('residual') ? '#2563eb' : '#64748b'}
+            stroke={isFlowHit('residual') ? '#7ab3f8' : '#7a7873'}
             strokeWidth={isFlowHit('residual') ? '2.2' : '1.5'}
             markerEnd={`url(#${mArrow})`}
           />
@@ -495,9 +495,9 @@ export function GlobalPipelineMap({
               cx="558"
               cy="166"
               r="12"
-              style={nodeStyle('residual', 'ch4', '#eff6ff', '#dbeafe', '#60a5fa', '#2563eb')}
+              style={nodeStyle('residual', 'ch4', '#131c2b', '#1b2940', '#355582', '#7ab3f8')}
             />
-            <text x="558" y="171" textAnchor="middle" fontSize="14" fontWeight="800" fill="#1d4ed8">
+            <text x="558" y="171" textAnchor="middle" fontSize="14" fontWeight="800" fill="#7ab3f8">
               +
             </text>
           </g>
@@ -508,7 +508,7 @@ export function GlobalPipelineMap({
             y1="166"
             x2="586"
             y2="166"
-            stroke={isFlowHit('ffn') ? '#d97706' : '#64748b'}
+            stroke={isFlowHit('ffn') ? '#eab354' : '#7a7873'}
             strokeWidth={isFlowHit('ffn') ? '2.2' : '1.5'}
             markerEnd={`url(#${mArrow})`}
           />
@@ -524,7 +524,7 @@ export function GlobalPipelineMap({
             <path
               d="M 580 166 L 580 118 L 742 118 L 742 150"
               fill="none"
-              stroke="#d97706"
+              stroke="#eab354"
               strokeWidth={isNodeActive('residual', 'ch4') || isFlowHit('residual') ? '2.2' : '1.4'}
               strokeDasharray="4 3"
               className={isFlowHit('residual') ? 'flow-edge-active' : ''}
@@ -536,9 +536,9 @@ export function GlobalPipelineMap({
               width="68"
               height="18"
               rx="9"
-              style={nodeStyle('residual', 'ch4', '#ffffff', '#fffbeb', '#fde68a', '#d97706')}
+              style={nodeStyle('residual', 'ch4', '#121214', '#211b10', '#6e5222', '#eab354')}
             />
-            <text x="661" y="121" textAnchor="middle" fontSize="10" fontWeight="700" fill="#b45309">
+            <text x="661" y="121" textAnchor="middle" fontSize="10" fontWeight="700" fill="#eab354">
               残差 (+x)
             </text>
           </g>
@@ -557,15 +557,15 @@ export function GlobalPipelineMap({
               width="124"
               height="64"
               rx="10"
-              style={nodeStyle('ffn', 'ch4', '#fffbeb', '#fef3c7', '#fcd34d', '#d97706')}
+              style={nodeStyle('ffn', 'ch4', '#211b10', '#2e2413', '#6e5222', '#eab354')}
             />
-            <text x="652" y="155" textAnchor="middle" fontSize="12" fontWeight="700" fill="#b45309">
+            <text x="652" y="155" textAnchor="middle" fontSize="12" fontWeight="700" fill="#eab354">
               ④ FFN 前馈层
             </text>
-            <text x="652" y="172" textAnchor="middle" fontSize="10.5" fill="#78350f">
+            <text x="652" y="172" textAnchor="middle" fontSize="10.5" fill="#c9a566">
               d → 4d → d
             </text>
-            <text x="652" y="188" textAnchor="middle" fontSize="10" fill="#b45309">
+            <text x="652" y="188" textAnchor="middle" fontSize="10" fill="#eab354">
               闭门检索知识
             </text>
           </g>
@@ -576,7 +576,7 @@ export function GlobalPipelineMap({
             y1="166"
             x2="726"
             y2="166"
-            stroke={isFlowHit('residual') ? '#d97706' : '#64748b'}
+            stroke={isFlowHit('residual') ? '#eab354' : '#7a7873'}
             strokeWidth={isFlowHit('residual') ? '2.2' : '1.5'}
             markerEnd={`url(#${mArrow})`}
           />
@@ -593,18 +593,18 @@ export function GlobalPipelineMap({
               cx="742"
               cy="166"
               r="12"
-              style={nodeStyle('residual', 'ch4', '#fffbeb', '#fef3c7', '#f59e0b', '#d97706')}
+              style={nodeStyle('residual', 'ch4', '#211b10', '#2e2413', '#6e5222', '#eab354')}
             />
-            <text x="742" y="171" textAnchor="middle" fontSize="14" fontWeight="800" fill="#b45309">
+            <text x="742" y="171" textAnchor="middle" fontSize="14" fontWeight="800" fill="#eab354">
               +
             </text>
           </g>
 
           {/* Helper text below FFN */}
-          <text x="656" y="234" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="#64748b">
+          <text x="656" y="234" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="#7a7873">
             重复堆叠 32 ~ 80 层
           </text>
-          <text x="656" y="249" textAnchor="middle" fontSize="10" fill="#94a3b8">
+          <text x="656" y="249" textAnchor="middle" fontSize="10" fill="#7a7873">
             浅层语法 → 深层推理
           </text>
 
@@ -614,7 +614,7 @@ export function GlobalPipelineMap({
             y1="166"
             x2="786"
             y2="166"
-            stroke={isFlowHit('lmhead') ? '#e11d48' : '#64748b'}
+            stroke={isFlowHit('lmhead') ? '#d4735e' : '#7a7873'}
             strokeWidth={isFlowHit('lmhead') ? '2.2' : '1.6'}
             markerEnd={`url(#${mArrow})`}
           />
@@ -633,18 +633,18 @@ export function GlobalPipelineMap({
               width="106"
               height="92"
               rx="11"
-              style={nodeStyle('lmhead', 'ch4', '#fff1f2', '#ffe4e6', '#fda4af', '#e11d48')}
+              style={nodeStyle('lmhead', 'ch4', '#261614', '#361d19', '#7a3f34', '#d4735e')}
             />
-            <text x="843" y="144" textAnchor="middle" fontSize="12" fontWeight="700" fill="#be123c">
+            <text x="843" y="144" textAnchor="middle" fontSize="12" fontWeight="700" fill="#d4735e">
               ④ LM Head
             </text>
-            <text x="843" y="163" textAnchor="middle" fontSize="11" fill="#881337">
+            <text x="843" y="163" textAnchor="middle" fontSize="11" fill="#c98c7e">
               词表打分
             </text>
-            <text x="843" y="181" textAnchor="middle" fontSize="10.5" fill="#9f1239">
+            <text x="843" y="181" textAnchor="middle" fontSize="10.5" fill="#c98c7e">
               Logits → 概率
             </text>
-            <text x="843" y="199" textAnchor="middle" fontSize="10" fontWeight="700" fill="#be123c">
+            <text x="843" y="199" textAnchor="middle" fontSize="10" fontWeight="700" fill="#d4735e">
               Greedy / 采样
             </text>
           </g>
@@ -655,7 +655,7 @@ export function GlobalPipelineMap({
             y1="166"
             x2="908"
             y2="166"
-            stroke={isFlowHit('output') ? '#16a34a' : '#64748b'}
+            stroke={isFlowHit('output') ? '#63d48c' : '#7a7873'}
             strokeWidth={isFlowHit('output') ? '2.2' : '1.6'}
             markerEnd={`url(#${mArrow})`}
           />
@@ -668,12 +668,12 @@ export function GlobalPipelineMap({
               width="74"
               height="60"
               rx="12"
-              fill={isFlowHit('output') ? '#dcfce7' : '#f0fdf4'}
-              stroke="#16a34a"
+              fill={isFlowHit('output') ? '#173322' : '#102217'}
+              stroke="#63d48c"
               strokeWidth={isFlowHit('output') ? '2.8' : '1.6'}
               style={{ transition: 'all 0.22s ease' }}
             />
-            <text x="949" y="160" textAnchor="middle" fontSize="11" fontWeight="700" fill="#15803d">
+            <text x="949" y="160" textAnchor="middle" fontSize="11" fontWeight="700" fill="#63d48c">
               {flowOutputToken === '<EOS>' ? '停止信号' : '输出新词'}
             </text>
             <text
@@ -682,7 +682,7 @@ export function GlobalPipelineMap({
               textAnchor="middle"
               fontSize={flowOutputToken.length > 3 ? '12' : '14'}
               fontWeight="800"
-              fill="#166534"
+              fill="#89c29e"
             >
               {flowOutputToken}
             </text>
@@ -694,7 +694,7 @@ export function GlobalPipelineMap({
             y1="294"
             x2="340"
             y2="266"
-            stroke="#d97706"
+            stroke="#eab354"
             strokeWidth="1.5"
             strokeDasharray="4 3"
             markerEnd={`url(#${mAmber})`}
@@ -704,13 +704,13 @@ export function GlobalPipelineMap({
             y1="294"
             x2="660"
             y2="266"
-            stroke="#16a34a"
+            stroke="#63d48c"
             strokeWidth="1.5"
             strokeDasharray="4 3"
             markerEnd={`url(#${mArrow})`}
           />
-          <rect x="426" y="269" width="148" height="20" rx="10" fill="#faf9f6" stroke="#e5e2da" />
-          <text x="500" y="283" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#78350f">
+          <rect x="426" y="269" width="148" height="20" rx="10" fill="#121214" stroke="#2d2d33" />
+          <text x="500" y="283" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#c9a566">
             提供全部冻结权重 W
           </text>
 
@@ -728,12 +728,12 @@ export function GlobalPipelineMap({
               width="472"
               height="64"
               rx="12"
-              style={nodeStyle('foundation', 'ch1', '#fffbeb', '#fef3c7', '#fcd34d', '#d97706')}
+              style={nodeStyle('foundation', 'ch1', '#211b10', '#2e2413', '#6e5222', '#eab354')}
             />
-            <text x="250" y="318" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#b45309">
+            <text x="250" y="318" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#eab354">
               ① 底层计算基石：神经元加权求和 + 激活函数 + 矩阵乘法
             </text>
-            <text x="250" y="341" textAnchor="middle" fontSize="11" fill="#78350f">
+            <text x="250" y="341" textAnchor="middle" fontSize="11" fill="#c9a566">
               上方每个模块内部，都是成排神经元与矩阵乘法（权重 W）
             </text>
           </g>
@@ -752,12 +752,12 @@ export function GlobalPipelineMap({
               width="472"
               height="64"
               rx="12"
-              style={nodeStyle('training', 'ch6', '#f0fdf4', '#dcfce7', '#86efac', '#16a34a')}
+              style={nodeStyle('training', 'ch6', '#102217', '#173322', '#28633e', '#63d48c')}
             />
-            <text x="750" y="318" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#15803d">
+            <text x="750" y="318" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#63d48c">
               ⑥ 权重从哪来：预训练 → SFT 微调 → RLHF 偏好对齐
             </text>
-            <text x="750" y="341" textAnchor="middle" fontSize="11" fill="#166534">
+            <text x="750" y="341" textAnchor="middle" fontSize="11" fill="#89c29e">
               训练期反复纠错调好权重后冻结上线；同时决定上下文窗口与幻觉
             </text>
           </g>

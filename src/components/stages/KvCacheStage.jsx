@@ -329,107 +329,107 @@ export default function KvCacheStage({ onStepVisited, onJumpChapter, globalExpan
                 <svg viewBox="0 0 740 124" className="local-svg-wide" style={{ width: '100%', height: 'auto', display: 'block' }}>
                   <defs>
                     <marker id={kvArrId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0d9488" />
+                      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4fd1c5" />
                     </marker>
                     <marker id={kvHotId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#e11d48" />
+                      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#d4735e" />
                     </marker>
                   </defs>
 
                   {step === 0 ? (
                     <>
                       <g>
-                        <rect x="16" y="22" width="166" height="80" rx="10" fill="#eff6ff" stroke="#2563eb" strokeWidth="1.6" />
-                        <text x="99" y="50" textAnchor="middle" fontSize="12" fontWeight="700" fill="#1d4ed8">整段提问 [4, d]</text>
-                        <text x="99" y="70" textAnchor="middle" fontSize="11" fill="#334155">“今天 / 天气 / 真 / 好”</text>
-                        <text x="99" y="88" textAnchor="middle" fontSize="10" fill="#2563eb">GPU 并行算完 4 行</text>
+                        <rect x="16" y="22" width="166" height="80" rx="10" fill="#131c2b" stroke="#7ab3f8" strokeWidth="1.6" />
+                        <text x="99" y="50" textAnchor="middle" fontSize="12" fontWeight="700" fill="#7ab3f8">整段提问 [4, d]</text>
+                        <text x="99" y="70" textAnchor="middle" fontSize="11" fill="#a19f9a">“今天 / 天气 / 真 / 好”</text>
+                        <text x="99" y="88" textAnchor="middle" fontSize="10" fill="#7ab3f8">GPU 并行算完 4 行</text>
                       </g>
 
-                      <line x1="182" y1="62" x2="238" y2="62" stroke="#0d9488" strokeWidth="1.8" markerEnd={`url(#${kvArrId})`} />
+                      <line x1="182" y1="62" x2="238" y2="62" stroke="#4fd1c5" strokeWidth="1.8" markerEnd={`url(#${kvArrId})`} />
 
                       <g>
-                        <rect x="242" y="22" width="236" height="80" rx="10" fill="#f0fdfa" stroke="#0d9488" strokeWidth="1.8" />
-                        <text x="360" y="48" textAnchor="middle" fontSize="12" fontWeight="700" fill="#0f766e">写入 KV Cache（0~3 槽）</text>
-                        <text x="360" y="69" textAnchor="middle" fontSize="10.5" fill="#115e59">把这 4 个词的 K、V 存进显存</text>
-                        <text x="360" y="87" textAnchor="middle" fontSize="10" fill="#0f766e">后续生成再也不用重算它们！</text>
+                        <rect x="242" y="22" width="236" height="80" rx="10" fill="#0f2222" stroke="#4fd1c5" strokeWidth="1.8" />
+                        <text x="360" y="48" textAnchor="middle" fontSize="12" fontWeight="700" fill="#4fd1c5">写入 KV Cache（0~3 槽）</text>
+                        <text x="360" y="69" textAnchor="middle" fontSize="10.5" fill="#7dbdb6">把这 4 个词的 K、V 存进显存</text>
+                        <text x="360" y="87" textAnchor="middle" fontSize="10" fill="#4fd1c5">后续生成再也不用重算它们！</text>
                       </g>
 
-                      <line x1="478" y1="62" x2="534" y2="62" stroke="#0d9488" strokeWidth="1.8" markerEnd={`url(#${kvArrId})`} />
+                      <line x1="478" y1="62" x2="534" y2="62" stroke="#4fd1c5" strokeWidth="1.8" markerEnd={`url(#${kvArrId})`} />
 
                       <g>
-                        <rect x="538" y="30" width="186" height="64" rx="10" fill="#f0fdf4" stroke="#16a34a" strokeWidth="1.6" />
-                        <text x="631" y="55" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#15803d">吐出第 1 个新字</text>
-                        <text x="631" y="77" textAnchor="middle" fontSize="15" fontWeight="800" fill="#166534">“{outputToken}”</text>
+                        <rect x="538" y="30" width="186" height="64" rx="10" fill="#102217" stroke="#63d48c" strokeWidth="1.6" />
+                        <text x="631" y="55" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#63d48c">吐出第 1 个新字</text>
+                        <text x="631" y="77" textAnchor="middle" fontSize="15" fontWeight="800" fill="#89c29e">“{outputToken}”</text>
                       </g>
                     </>
                   ) : useCache ? (
                     <>
                       <g>
-                        <rect x="14" y="24" width="152" height="76" rx="10" fill="#eff6ff" stroke="#2563eb" strokeWidth="1.8" />
-                        <text x="90" y="50" textAnchor="middle" fontSize="12" fontWeight="700" fill="#1d4ed8">新输入仅 1 行</text>
-                        <text x="90" y="70" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#18181b">“{activeInput[0]}”</text>
-                        <text x="90" y="88" textAnchor="middle" fontSize="10" fill="#2563eb">Q_new: [1, d]</text>
+                        <rect x="14" y="24" width="152" height="76" rx="10" fill="#131c2b" stroke="#7ab3f8" strokeWidth="1.8" />
+                        <text x="90" y="50" textAnchor="middle" fontSize="12" fontWeight="700" fill="#7ab3f8">新输入仅 1 行</text>
+                        <text x="90" y="70" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#f2efe9">“{activeInput[0]}”</text>
+                        <text x="90" y="88" textAnchor="middle" fontSize="10" fill="#7ab3f8">Q_new: [1, d]</text>
                       </g>
 
-                      <line x1="166" y1="62" x2="220" y2="62" stroke="#0d9488" strokeWidth="1.8" markerEnd={`url(#${kvArrId})`} />
+                      <line x1="166" y1="62" x2="220" y2="62" stroke="#4fd1c5" strokeWidth="1.8" markerEnd={`url(#${kvArrId})`} />
 
                       <g>
-                        <rect x="224" y="16" width="276" height="92" rx="10" fill="#f0fdfa" stroke="#0d9488" strokeWidth="1.8" />
-                        <text x="362" y="41" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#0f766e">
+                        <rect x="224" y="16" width="276" height="92" rx="10" fill="#0f2222" stroke="#4fd1c5" strokeWidth="1.8" />
+                        <text x="362" y="41" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#4fd1c5">
                           Q_new [1, d] × K_cacheᵀ [d, {cacheSlots.length}] → [1, {cacheSlots.length}]
                         </text>
-                        <text x="362" y="62" textAnchor="middle" fontSize="11" fill="#115e59">
+                        <text x="362" y="62" textAnchor="middle" fontSize="11" fill="#7dbdb6">
                           历史 {cacheSlots.length - 1} 槽直接复用，仅把新词 K/V 追加到末尾
                         </text>
-                        <text x="362" y="84" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#0d9488">
+                        <text x="362" y="84" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#4fd1c5">
                           Weights [1, {cacheSlots.length}] × V_cache [{cacheSlots.length}, d] → [1, d]
                         </text>
                       </g>
 
-                      <line x1="500" y1="62" x2="546" y2="62" stroke="#0d9488" strokeWidth="1.8" markerEnd={`url(#${kvArrId})`} />
+                      <line x1="500" y1="62" x2="546" y2="62" stroke="#4fd1c5" strokeWidth="1.8" markerEnd={`url(#${kvArrId})`} />
 
                       <g>
-                        <rect x="550" y="30" width="174" height="64" rx="10" fill="#f0fdf4" stroke="#16a34a" strokeWidth="1.6" />
-                        <text x="637" y="55" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#15803d">吐出下 1 个字</text>
-                        <text x="637" y="77" textAnchor="middle" fontSize="15" fontWeight="800" fill="#166534">“{outputToken}”</text>
+                        <rect x="550" y="30" width="174" height="64" rx="10" fill="#102217" stroke="#63d48c" strokeWidth="1.6" />
+                        <text x="637" y="55" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#63d48c">吐出下 1 个字</text>
+                        <text x="637" y="77" textAnchor="middle" fontSize="15" fontWeight="800" fill="#89c29e">“{outputToken}”</text>
                       </g>
                     </>
                   ) : (
                     <>
                       <g>
-                        <rect x="14" y="20" width="206" height="84" rx="10" fill="#fff1f2" stroke="#e11d48" strokeWidth="1.8" />
-                        <text x="117" y="45" textAnchor="middle" fontSize="12" fontWeight="700" fill="#be123c">
+                        <rect x="14" y="20" width="206" height="84" rx="10" fill="#261614" stroke="#d4735e" strokeWidth="1.8" />
+                        <text x="117" y="45" textAnchor="middle" fontSize="12" fontWeight="700" fill="#d4735e">
                           无缓存：全部 {cacheSlots.length} 行重算！
                         </text>
-                        <text x="117" y="66" textAnchor="middle" fontSize="10.5" fill="#881337">
+                        <text x="117" y="66" textAnchor="middle" fontSize="10.5" fill="#c98c7e">
                           [{cacheSlots.join(' / ')}]
                         </text>
-                        <text x="117" y="88" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#e11d48">
+                        <text x="117" y="88" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#d4735e">
                           输入膨胀成 [{cacheSlots.length}, d]
                         </text>
                       </g>
 
-                      <line x1="220" y1="62" x2="274" y2="62" stroke="#e11d48" strokeWidth="1.8" markerEnd={`url(#${kvHotId})`} />
+                      <line x1="220" y1="62" x2="274" y2="62" stroke="#d4735e" strokeWidth="1.8" markerEnd={`url(#${kvHotId})`} />
 
                       <g>
-                        <rect x="278" y="20" width="242" height="84" rx="10" fill="#fff1f2" stroke="#fda4af" strokeDasharray="5 3" strokeWidth="1.6" />
-                        <text x="399" y="47" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#be123c">
+                        <rect x="278" y="20" width="242" height="84" rx="10" fill="#261614" stroke="#7a3f34" strokeDasharray="5 3" strokeWidth="1.6" />
+                        <text x="399" y="47" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#d4735e">
                           0 个历史槽位可复用
                         </text>
-                        <text x="399" y="68" textAnchor="middle" fontSize="10.5" fill="#9f1239">
+                        <text x="399" y="68" textAnchor="middle" fontSize="10.5" fill="#c98c7e">
                           刚才算过的 K、V 全被丢掉，下步又要重算
                         </text>
-                        <text x="399" y="88" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#e11d48">
+                        <text x="399" y="88" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#d4735e">
                           对话越长，计算量呈 O(N²) 暴增！
                         </text>
                       </g>
 
-                      <line x1="520" y1="62" x2="556" y2="62" stroke="#e11d48" strokeWidth="1.8" markerEnd={`url(#${kvHotId})`} />
+                      <line x1="520" y1="62" x2="556" y2="62" stroke="#d4735e" strokeWidth="1.8" markerEnd={`url(#${kvHotId})`} />
 
                       <g>
-                        <rect x="560" y="30" width="164" height="64" rx="10" fill="#f0fdf4" stroke="#16a34a" strokeWidth="1.6" />
-                        <text x="642" y="55" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#15803d">勉强吐出新字</text>
-                        <text x="642" y="77" textAnchor="middle" fontSize="15" fontWeight="800" fill="#166534">“{outputToken}”</text>
+                        <rect x="560" y="30" width="164" height="64" rx="10" fill="#102217" stroke="#63d48c" strokeWidth="1.6" />
+                        <text x="642" y="55" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#63d48c">勉强吐出新字</text>
+                        <text x="642" y="77" textAnchor="middle" fontSize="15" fontWeight="800" fill="#89c29e">“{outputToken}”</text>
                       </g>
                     </>
                   )}
@@ -548,7 +548,7 @@ export default function KvCacheStage({ onStepVisited, onJumpChapter, globalExpan
                   style={{
                     padding: 12,
                     borderRadius: 10,
-                    background: '#fffbeb',
+                    background: '#211b10',
                     border: '1px solid var(--v-border)',
                     fontSize: 13,
                     color: 'var(--ink-muted)',
@@ -613,7 +613,7 @@ export default function KvCacheStage({ onStepVisited, onJumpChapter, globalExpan
                     现代 GQA（8 组 KV 头 · 省 75%）
                   </button>
                 </div>
-                <div className="formula-box" style={{ marginBottom: 0, background: '#ffffff' }}>
+                <div className="formula-box" style={{ marginBottom: 0, background: '#0f0f11' }}>
                   显存公式 = 2(K和V) × 32层 × {kvHeads}头 × 128维 × {ctxLen.toLocaleString()}长度 × 2字节(FP16) ={' '}
                   <strong style={{ color: vramGB > 16 ? 'var(--hot-color)' : 'var(--kv-color)' }}>
                     {vramGB.toFixed(2)} GB
@@ -683,7 +683,7 @@ export default function KvCacheStage({ onStepVisited, onJumpChapter, globalExpan
                     borderRadius: 9,
                     background: 'var(--ok-bg)',
                     border: '1px solid var(--ok-border)',
-                    color: '#14532d',
+                    color: '#89c29e',
                     fontSize: 12.5,
                     fontWeight: 700,
                   }}

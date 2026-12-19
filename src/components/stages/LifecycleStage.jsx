@@ -152,7 +152,7 @@ export default function LifecycleStage({ onStepVisited, onJumpChapter, globalExp
                 <svg viewBox="0 0 760 98" className="local-svg-wide" style={{ width: '100%', height: 'auto', display: 'block' }}>
                   <defs>
                     <marker id={funArrId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748b" />
+                      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7a7873" />
                     </marker>
                   </defs>
                   {[
@@ -170,7 +170,7 @@ export default function LifecycleStage({ onStepVisited, onJumpChapter, globalExp
                             y1="49"
                             x2={b.x - 4}
                             y2="49"
-                            stroke="#64748b"
+                            stroke="#7a7873"
                             strokeWidth="1.6"
                             markerEnd={`url(#${funArrId})`}
                           />
@@ -181,17 +181,17 @@ export default function LifecycleStage({ onStepVisited, onJumpChapter, globalExp
                           width={b.w}
                           height="74"
                           rx="11"
-                          fill={active ? '#eff6ff' : passed ? '#f0fdf4' : '#f8fafc'}
-                          stroke={active ? '#2563eb' : passed ? '#86efac' : '#cbd5e1'}
+                          fill={active ? '#131c2b' : passed ? '#102217' : '#17171a'}
+                          stroke={active ? '#7ab3f8' : passed ? '#28633e' : '#2d2d33'}
                           strokeWidth={active ? '2.2' : '1.4'}
                         />
-                        <text x={b.x + b.w / 2} y="35" textAnchor="middle" fontSize="12" fontWeight="700" fill={active ? '#1d4ed8' : '#18181b'}>
+                        <text x={b.x + b.w / 2} y="35" textAnchor="middle" fontSize="12" fontWeight="700" fill={active ? '#7ab3f8' : '#f2efe9'}>
                           {b.title}
                         </text>
-                        <text x={b.x + b.w / 2} y="54" textAnchor="middle" fontSize="10.5" fill="#52525b">
+                        <text x={b.x + b.w / 2} y="54" textAnchor="middle" fontSize="10.5" fill="#a19f9a">
                           {b.sub}
                         </text>
-                        <text x={b.x + b.w / 2} y="73" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={active ? '#2563eb' : '#15803d'}>
+                        <text x={b.x + b.w / 2} y="73" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={active ? '#7ab3f8' : '#63d48c'}>
                           {b.note}
                         </text>
                       </g>
@@ -305,27 +305,27 @@ export default function LifecycleStage({ onStepVisited, onJumpChapter, globalExp
                 <svg viewBox="0 0 740 94" className="local-svg-wide" style={{ width: '100%', height: 'auto', display: 'block' }}>
                   <defs>
                     <marker id={ragArrId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0d9488" />
+                      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4fd1c5" />
                     </marker>
                   </defs>
-                  <rect x="12" y="18" width="136" height="58" rx="10" fill="#eff6ff" stroke="#93c5fd" />
-                  <text x="80" y="42" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#1d4ed8">① 用户提问</text>
-                  <text x="80" y="61" textAnchor="middle" fontSize="10" fill="#334155">冷门/私有知识</text>
-                  <line x1="148" y1="47" x2="178" y2="47" stroke="#0d9488" strokeWidth="1.6" markerEnd={`url(#${ragArrId})`} />
+                  <rect x="12" y="18" width="136" height="58" rx="10" fill="#131c2b" stroke="#355582" />
+                  <text x="80" y="42" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#7ab3f8">① 用户提问</text>
+                  <text x="80" y="61" textAnchor="middle" fontSize="10" fill="#a19f9a">冷门/私有知识</text>
+                  <line x1="148" y1="47" x2="178" y2="47" stroke="#4fd1c5" strokeWidth="1.6" markerEnd={`url(#${ragArrId})`} />
 
-                  <rect x="182" y="18" width="166" height="58" rx="10" fill="#f0fdfa" stroke="#5eead4" />
-                  <text x="265" y="42" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#0f766e">② 向量库检索</text>
-                  <text x="265" y="61" textAnchor="middle" fontSize="10" fill="#115e59">搜出 3 段真实参考文档</text>
-                  <line x1="348" y1="47" x2="378" y2="47" stroke="#0d9488" strokeWidth="1.6" markerEnd={`url(#${ragArrId})`} />
+                  <rect x="182" y="18" width="166" height="58" rx="10" fill="#0f2222" stroke="#24635f" />
+                  <text x="265" y="42" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#4fd1c5">② 向量库检索</text>
+                  <text x="265" y="61" textAnchor="middle" fontSize="10" fill="#7dbdb6">搜出 3 段真实参考文档</text>
+                  <line x1="348" y1="47" x2="378" y2="47" stroke="#4fd1c5" strokeWidth="1.6" markerEnd={`url(#${ragArrId})`} />
 
-                  <rect x="382" y="18" width="176" height="58" rx="10" fill="#fffbeb" stroke="#fcd34d" />
-                  <text x="470" y="42" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#b45309">③ 塞进上下文窗口</text>
-                  <text x="470" y="61" textAnchor="middle" fontSize="10" fill="#78350f">“请根据以下资料回答：…”</text>
-                  <line x1="558" y1="47" x2="588" y2="47" stroke="#0d9488" strokeWidth="1.6" markerEnd={`url(#${ragArrId})`} />
+                  <rect x="382" y="18" width="176" height="58" rx="10" fill="#211b10" stroke="#6e5222" />
+                  <text x="470" y="42" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#eab354">③ 塞进上下文窗口</text>
+                  <text x="470" y="61" textAnchor="middle" fontSize="10" fill="#c9a566">“请根据以下资料回答：…”</text>
+                  <line x1="558" y1="47" x2="588" y2="47" stroke="#4fd1c5" strokeWidth="1.6" markerEnd={`url(#${ragArrId})`} />
 
-                  <rect x="592" y="18" width="136" height="58" rx="10" fill="#f0fdf4" stroke="#86efac" />
-                  <text x="660" y="42" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#15803d">④ LLM 照抄作答</text>
-                  <text x="660" y="61" textAnchor="middle" fontSize="10" fill="#166534">有据可依，极少编造</text>
+                  <rect x="592" y="18" width="136" height="58" rx="10" fill="#102217" stroke="#28633e" />
+                  <text x="660" y="42" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#63d48c">④ LLM 照抄作答</text>
+                  <text x="660" y="61" textAnchor="middle" fontSize="10" fill="#89c29e">有据可依，极少编造</text>
                 </svg>
               </div>
             </div>
@@ -414,14 +414,14 @@ export default function LifecycleStage({ onStepVisited, onJumpChapter, globalExp
                 <svg viewBox="0 0 740 120" className="local-svg-wide" style={{ width: '100%', height: 'auto', display: 'block' }}>
                   <defs>
                     <marker id={cotArrId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7c3aed" />
+                      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#b497f8" />
                     </marker>
                   </defs>
 
-                  <rect x="14" y="24" width="134" height="58" rx="10" fill="#eff6ff" stroke="#93c5fd" />
-                  <text x="81" y="48" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#1d4ed8">用户复杂问题</text>
-                  <text x="81" y="67" textAnchor="middle" fontSize="10" fill="#334155">送入上下文</text>
-                  <line x1="148" y1="53" x2="180" y2="53" stroke="#7c3aed" strokeWidth="1.6" markerEnd={`url(#${cotArrId})`} />
+                  <rect x="14" y="24" width="134" height="58" rx="10" fill="#131c2b" stroke="#355582" />
+                  <text x="81" y="48" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#7ab3f8">用户复杂问题</text>
+                  <text x="81" y="67" textAnchor="middle" fontSize="10" fill="#a19f9a">送入上下文</text>
+                  <line x1="148" y1="53" x2="180" y2="53" stroke="#b497f8" strokeWidth="1.6" markerEnd={`url(#${cotArrId})`} />
 
                   <rect
                     x="184"
@@ -429,21 +429,21 @@ export default function LifecycleStage({ onStepVisited, onJumpChapter, globalExp
                     width="196"
                     height="74"
                     rx="10"
-                    fill={reasonMode === 'cot' ? '#f5f3ff' : '#f8fafc'}
-                    stroke={reasonMode === 'cot' ? '#7c3aed' : '#cbd5e1'}
+                    fill={reasonMode === 'cot' ? '#1b1629' : '#17171a'}
+                    stroke={reasonMode === 'cot' ? '#b497f8' : '#2d2d33'}
                     strokeWidth={reasonMode === 'cot' ? '2.2' : '1.4'}
                   />
-                  <text x="282" y="40" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#6d28d9">
+                  <text x="282" y="40" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#b497f8">
                     CoT 写出中间推理步骤
                   </text>
-                  <text x="282" y="59" textAnchor="middle" fontSize="10" fill="#4c1d95">
+                  <text x="282" y="59" textAnchor="middle" fontSize="10" fill="#a796cf">
                     步骤 1 → 步骤 2 → … 拼回 KV Cache
                   </text>
-                  <text x="282" y="77" textAnchor="middle" fontSize="10" fill="#6d28d9">
+                  <text x="282" y="77" textAnchor="middle" fontSize="10" fill="#b497f8">
                     多跑几轮接龙 = 多用几倍思考深度
                   </text>
 
-                  <line x1="380" y1="53" x2="412" y2="53" stroke="#7c3aed" strokeWidth="1.6" markerEnd={`url(#${cotArrId})`} />
+                  <line x1="380" y1="53" x2="412" y2="53" stroke="#b497f8" strokeWidth="1.6" markerEnd={`url(#${cotArrId})`} />
 
                   <rect
                     x="416"
@@ -451,31 +451,31 @@ export default function LifecycleStage({ onStepVisited, onJumpChapter, globalExp
                     width="162"
                     height="74"
                     rx="10"
-                    fill={reasonMode === 'agent' ? '#f0fdfa' : '#f8fafc'}
-                    stroke={reasonMode === 'agent' ? '#0d9488' : '#cbd5e1'}
+                    fill={reasonMode === 'agent' ? '#0f2222' : '#17171a'}
+                    stroke={reasonMode === 'agent' ? '#4fd1c5' : '#2d2d33'}
                     strokeWidth={reasonMode === 'agent' ? '2.2' : '1.4'}
                   />
-                  <text x="497" y="40" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#0f766e">
+                  <text x="497" y="40" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#4fd1c5">
                     Agent 调用外部工具
                   </text>
-                  <text x="497" y="59" textAnchor="middle" fontSize="10" fill="#115e59">
+                  <text x="497" y="59" textAnchor="middle" fontSize="10" fill="#7dbdb6">
                     搜索 / 跑代码 / 查数据库
                   </text>
-                  <text x="497" y="77" textAnchor="middle" fontSize="10" fill="#0d9488">
+                  <text x="497" y="77" textAnchor="middle" fontSize="10" fill="#4fd1c5">
                     把真实返回值塞回上下文
                   </text>
 
-                  <line x1="578" y1="53" x2="606" y2="53" stroke="#7c3aed" strokeWidth="1.6" markerEnd={`url(#${cotArrId})`} />
+                  <line x1="578" y1="53" x2="606" y2="53" stroke="#b497f8" strokeWidth="1.6" markerEnd={`url(#${cotArrId})`} />
 
-                  <rect x="610" y="24" width="118" height="58" rx="10" fill="#f0fdf4" stroke="#86efac" />
-                  <text x="669" y="48" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#15803d">高质量答案</text>
-                  <text x="669" y="67" textAnchor="middle" fontSize="10" fill="#166534">可验证 · 少出错</text>
+                  <rect x="610" y="24" width="118" height="58" rx="10" fill="#102217" stroke="#28633e" />
+                  <text x="669" y="48" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#63d48c">高质量答案</text>
+                  <text x="669" y="67" textAnchor="middle" fontSize="10" fill="#89c29e">可验证 · 少出错</text>
 
                   {/* Feedback loop beneath CoT/Agent */}
                   <path
                     d="M 497 90 L 497 108 L 282 108 L 282 94"
                     fill="none"
-                    stroke="#7c3aed"
+                    stroke="#b497f8"
                     strokeWidth="1.5"
                     strokeDasharray="4 3"
                     markerEnd={`url(#${cotArrId})`}

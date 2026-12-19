@@ -234,43 +234,43 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
               <svg viewBox="0 0 740 124" className="local-svg-wide" style={{ width: '100%', height: 'auto', display: 'block' }}>
                 <defs>
                   <marker id={attArrId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                    <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748b" />
+                    <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7a7873" />
                   </marker>
                 </defs>
-                <rect x="14" y="34" width="150" height="56" rx="10" fill="#f4f2ec" stroke="#d4cfc4" strokeWidth="1.5" />
-                <text x="89" y="57" textAnchor="middle" fontSize="12" fontWeight="700" fill="#18181b">
+                <rect x="14" y="34" width="150" height="56" rx="10" fill="#17171a" stroke="#2d2d33" strokeWidth="1.5" />
+                <text x="89" y="57" textAnchor="middle" fontSize="12" fontWeight="700" fill="#f2efe9">
                   输入词向量矩阵 X
                 </text>
-                <text x="89" y="75" textAnchor="middle" fontSize="11" fill="#52525b">
+                <text x="89" y="75" textAnchor="middle" fontSize="11" fill="#a19f9a">
                   4 个词 × 3 维特征 [4, 3]
                 </text>
 
                 {/* Branch arrows routed cleanly without crossing labels */}
-                <path d="M 164 44 C 202 44, 202 22, 232 22 L 315 22" fill="none" stroke="#2563eb" strokeWidth="1.6" markerEnd={`url(#${attArrId})`} />
-                <line x1="164" y1="62" x2="315" y2="62" stroke="#059669" strokeWidth="1.6" markerEnd={`url(#${attArrId})`} />
-                <path d="M 164 80 C 202 80, 202 102, 232 102 L 315 102" fill="none" stroke="#d97706" strokeWidth="1.6" markerEnd={`url(#${attArrId})`} />
+                <path d="M 164 44 C 202 44, 202 22, 232 22 L 315 22" fill="none" stroke="#7ab3f8" strokeWidth="1.6" markerEnd={`url(#${attArrId})`} />
+                <line x1="164" y1="62" x2="315" y2="62" stroke="#52d1a0" strokeWidth="1.6" markerEnd={`url(#${attArrId})`} />
+                <path d="M 164 80 C 202 80, 202 102, 232 102 L 315 102" fill="none" stroke="#eab354" strokeWidth="1.6" markerEnd={`url(#${attArrId})`} />
 
-                <rect x="224" y="11" width="78" height="20" rx="6" fill="#ffffff" stroke="#bfdbfe" strokeWidth="1.1" />
-                <text x="263" y="25" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#2563eb">× W_Q [3,3]</text>
+                <rect x="224" y="11" width="78" height="20" rx="6" fill="#0f0f11" stroke="#355582" strokeWidth="1.1" />
+                <text x="263" y="25" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#7ab3f8">× W_Q [3,3]</text>
 
-                <rect x="224" y="52" width="78" height="20" rx="6" fill="#ffffff" stroke="#a7f3d0" strokeWidth="1.1" />
-                <text x="263" y="66" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#059669">× W_K [3,3]</text>
+                <rect x="224" y="52" width="78" height="20" rx="6" fill="#0f0f11" stroke="#245c47" strokeWidth="1.1" />
+                <text x="263" y="66" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#52d1a0">× W_K [3,3]</text>
 
-                <rect x="224" y="92" width="78" height="20" rx="6" fill="#ffffff" stroke="#fde68a" strokeWidth="1.1" />
-                <text x="263" y="106" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#d97706">× W_V [3,3]</text>
+                <rect x="224" y="92" width="78" height="20" rx="6" fill="#0f0f11" stroke="#6e5222" strokeWidth="1.1" />
+                <text x="263" y="106" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#eab354">× W_V [3,3]</text>
 
-                <rect x="320" y="6" width="404" height="32" rx="8" fill="#eff6ff" stroke="#93c5fd" />
-                <text x="336" y="26" fontSize="11.5" fontWeight="700" fill="#1d4ed8">
+                <rect x="320" y="6" width="404" height="32" rx="8" fill="#131c2b" stroke="#355582" />
+                <text x="336" y="26" fontSize="11.5" fontWeight="700" fill="#7ab3f8">
                   Q [4, 3]（Query 查询）：我想从上下文找什么信息？
                 </text>
 
-                <rect x="320" y="46" width="404" height="32" rx="8" fill="#ecfdf5" stroke="#a7f3d0" />
-                <text x="336" y="66" fontSize="11.5" fontWeight="700" fill="#047857">
+                <rect x="320" y="46" width="404" height="32" rx="8" fill="#10221c" stroke="#245c47" />
+                <text x="336" y="66" fontSize="11.5" fontWeight="700" fill="#52d1a0">
                   K [4, 3]（Key 索引键）：我能被别人按什么关键词检索到？
                 </text>
 
-                <rect x="320" y="86" width="404" height="32" rx="8" fill="#fffbeb" stroke="#fde68a" />
-                <text x="336" y="106" fontSize="11.5" fontWeight="700" fill="#b45309">
+                <rect x="320" y="86" width="404" height="32" rx="8" fill="#211b10" stroke="#6e5222" />
+                <text x="336" y="106" fontSize="11.5" fontWeight="700" fill="#eab354">
                   V [4, 3]（Value 内容值）：被选中后我贡献出什么实际语义？
                 </text>
               </svg>
@@ -505,7 +505,7 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
                                   whiteSpace: 'nowrap',
                                   fontWeight: cell.j === j ? 800 : 500,
                                   border: cell.j === j ? '1.5px solid var(--k-color)' : '1px solid var(--border)',
-                                  background: cell.j === j ? 'var(--k-bg)' : '#fdfcfa',
+                                  background: cell.j === j ? 'var(--k-bg)' : '#121214',
                                   color: cell.j === j ? 'var(--k-color)' : 'var(--ink)',
                                 }}
                               >
@@ -565,9 +565,9 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
                                   fontSize: 11.5,
                                   whiteSpace: 'nowrap',
                                   fontWeight: selected ? 800 : 600,
-                                  border: selected ? '2px solid var(--ink)' : '1px solid var(--border)',
-                                  background: `rgba(124, 58, 237, ${alpha.toFixed(2)})`,
-                                  color: alpha > 0.45 ? '#ffffff' : 'var(--ink)',
+                                  border: selected ? '2px solid var(--accent)' : '1px solid var(--border)',
+                                  background: `rgba(180, 151, 248, ${(0.08 + alpha * 0.44).toFixed(2)})`,
+                                  color: 'var(--ink)',
                                 }}
                               >
                                 {val.toFixed(2)}
@@ -641,23 +641,23 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
                   />
                 </div>
 
-                <svg viewBox="0 0 320 185" style={{ width: '100%', height: 178, display: 'block', background: '#fcfbf8', borderRadius: 10, border: '1px solid var(--border)' }}>
+                <svg viewBox="0 0 320 185" style={{ width: '100%', height: 178, display: 'block', background: '#121214', borderRadius: 10, border: '1px solid var(--border)' }}>
                   <defs>
                     <marker id={vecQId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563eb" />
+                      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7ab3f8" />
                     </marker>
                     <marker id={vecKId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669" />
+                      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#52d1a0" />
                     </marker>
                   </defs>
                   {/* Axes */}
-                  <line x1="36" y1="130" x2="284" y2="130" stroke="#cbd5e1" strokeWidth="1.2" />
-                  <line x1="160" y1="22" x2="160" y2="168" stroke="#cbd5e1" strokeWidth="1.2" />
-                  <circle cx="160" cy="130" r="76" fill="none" stroke="#e2e8f0" strokeDasharray="4 4" />
+                  <line x1="36" y1="130" x2="284" y2="130" stroke="#2d2d33" strokeWidth="1.2" />
+                  <line x1="160" y1="22" x2="160" y2="168" stroke="#2d2d33" strokeWidth="1.2" />
+                  <circle cx="160" cy="130" r="76" fill="none" stroke="#2d2d33" strokeDasharray="4 4" />
 
                   {/* Fixed Vector Q = (1, 0) */}
-                  <line x1="160" y1="130" x2="232" y2="130" stroke="#2563eb" strokeWidth="2.8" markerEnd={`url(#${vecQId})`} />
-                  <text x="220" y="150" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#2563eb">
+                  <line x1="160" y1="130" x2="232" y2="130" stroke="#7ab3f8" strokeWidth="2.8" markerEnd={`url(#${vecQId})`} />
+                  <text x="220" y="150" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#7ab3f8">
                     Q (1.0, 0.0)
                   </text>
 
@@ -667,7 +667,7 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
                     y1="130"
                     x2={160 + kx2d * 72}
                     y2={130 - ky2d * 72}
-                    stroke="#059669"
+                    stroke="#52d1a0"
                     strokeWidth="2.8"
                     markerEnd={`url(#${vecKId})`}
                   />
@@ -677,11 +677,11 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
                     textAnchor="middle"
                     fontSize="11.5"
                     fontWeight="700"
-                    fill="#059669"
+                    fill="#52d1a0"
                   >
                     K ({kx2d.toFixed(2)}, {ky2d.toFixed(2)})
                   </text>
-                  <circle cx="160" cy="130" r="3.5" fill="#18181b" />
+                  <circle cx="160" cy="130" r="3.5" fill="#f2efe9" />
                 </svg>
               </div>
 
@@ -788,7 +788,7 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
                     {simUnscaledProbs.map((p, j) => (
                       <div key={j} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 5, fontSize: 11.5 }}>
                         <span style={{ width: 32, fontWeight: 700 }}>{TOKENS[j]}</span>
-                        <div style={{ flex: 1, height: 10, borderRadius: 4, background: '#fff' }}>
+                        <div style={{ flex: 1, height: 10, borderRadius: 4, background: '#0f0f11' }}>
                           <div style={{ width: `${Math.max(2, p * 100)}%`, height: '100%', borderRadius: 4, background: 'var(--hot-color)' }} />
                         </div>
                         <span className="mono" style={{ width: 42, textAlign: 'right' }}>{(p * 100).toFixed(1)}%</span>
@@ -803,7 +803,7 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
                     {simScaledProbs.map((p, j) => (
                       <div key={j} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 5, fontSize: 11.5 }}>
                         <span style={{ width: 32, fontWeight: 700 }}>{TOKENS[j]}</span>
-                        <div style={{ flex: 1, height: 10, borderRadius: 4, background: '#fff' }}>
+                        <div style={{ flex: 1, height: 10, borderRadius: 4, background: '#0f0f11' }}>
                           <div style={{ width: `${Math.max(2, p * 100)}%`, height: '100%', borderRadius: 4, background: 'var(--ok-color)' }} />
                         </div>
                         <span className="mono" style={{ width: 42, textAlign: 'right' }}>{(p * 100).toFixed(1)}%</span>
@@ -969,9 +969,9 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
                                 fontSize: 12.5,
                                 whiteSpace: 'nowrap',
                                 fontWeight: selected ? 800 : 600,
-                                border: selected ? '2px solid var(--ink)' : '1px solid var(--border)',
-                                background: future ? '#f4f2ec' : `rgba(124, 58, 237, ${alpha.toFixed(2)})`,
-                                color: future ? '#a1a1aa' : alpha > 0.45 ? '#ffffff' : 'var(--ink)',
+                                border: selected ? '2px solid var(--accent)' : '1px solid var(--border)',
+                                background: future ? '#17171a' : `rgba(180, 151, 248, ${(0.08 + alpha * 0.44).toFixed(2)})`,
+                                color: future ? '#6c6a66' : 'var(--ink)',
                                 transition: 'all 0.25s ease',
                               }}
                             >
@@ -1135,7 +1135,7 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
                         padding: 7,
                         minWidth: 228,
                         borderColor: 'var(--w-border)',
-                        background: '#faf8ff',
+                        background: '#1b1629',
                       }}
                     >
                       {TOKENS.map((tok, j) => {
@@ -1282,14 +1282,14 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
           <svg viewBox="0 0 720 144" className="local-svg-wide" style={{ width: '100%', height: 'auto', display: 'block' }}>
             <defs>
               <marker id={mhaArrId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748b" />
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7a7873" />
               </marker>
             </defs>
 
             {/* Left: Input d */}
-            <rect x="12" y="42" width="110" height="60" rx="10" fill="#f4f2ec" stroke="#d4cfc4" />
-            <text x="67" y="67" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#18181b">输入向量</text>
-            <text x="67" y="85" textAnchor="middle" fontSize="10.5" fill="#52525b">拆分 4 个专家头</text>
+            <rect x="12" y="42" width="110" height="60" rx="10" fill="#17171a" stroke="#2d2d33" />
+            <text x="67" y="67" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#f2efe9">输入向量</text>
+            <text x="67" y="85" textAnchor="middle" fontSize="10.5" fill="#a19f9a">拆分 4 个专家头</text>
 
             {/* 4 Query Heads */}
             {[
@@ -1299,46 +1299,46 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
               { y: 108, label: '头 4 · 情感语气' },
             ].map((h, idx) => (
               <g key={h.label}>
-                <path d={`M 122 72 C 150 72, 150 ${h.y + 13}, 178 ${h.y + 13}`} fill="none" stroke="#2563eb" strokeWidth="1.3" markerEnd={`url(#${mhaArrId})`} />
-                <rect x="182" y={h.y} width="128" height="26" rx="7" fill="#eff6ff" stroke="#93c5fd" />
-                <text x="246" y={h.y + 17} textAnchor="middle" fontSize="11" fontWeight="700" fill="#1d4ed8">
+                <path d={`M 122 72 C 150 72, 150 ${h.y + 13}, 178 ${h.y + 13}`} fill="none" stroke="#7ab3f8" strokeWidth="1.3" markerEnd={`url(#${mhaArrId})`} />
+                <rect x="182" y={h.y} width="128" height="26" rx="7" fill="#131c2b" stroke="#355582" />
+                <text x="246" y={h.y + 17} textAnchor="middle" fontSize="11" fontWeight="700" fill="#7ab3f8">
                   Q{idx + 1}: {h.label.split(' · ')[1]}
                 </text>
 
                 {attnArch === 'mha' ? (
                   <>
-                    <line x1="310" y1={h.y + 13} x2="352" y2={h.y + 13} stroke="#64748b" strokeWidth="1.3" markerEnd={`url(#${mhaArrId})`} />
-                    <rect x="356" y={h.y} width="146" height="26" rx="7" fill="#f0fdfa" stroke="#5eead4" />
-                    <text x="429" y={h.y + 17} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#0f766e">
+                    <line x1="310" y1={h.y + 13} x2="352" y2={h.y + 13} stroke="#7a7873" strokeWidth="1.3" markerEnd={`url(#${mhaArrId})`} />
+                    <rect x="356" y={h.y} width="146" height="26" rx="7" fill="#0f2222" stroke="#24635f" />
+                    <text x="429" y={h.y + 17} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#4fd1c5">
                       专属 K{idx + 1} / V{idx + 1}（4 份缓存）
                     </text>
-                    <path d={`M 502 ${h.y + 13} C 538 ${h.y + 13}, 538 72, 574 72`} fill="none" stroke="#7c3aed" strokeWidth="1.3" markerEnd={`url(#${mhaArrId})`} />
+                    <path d={`M 502 ${h.y + 13} C 538 ${h.y + 13}, 538 72, 574 72`} fill="none" stroke="#b497f8" strokeWidth="1.3" markerEnd={`url(#${mhaArrId})`} />
                   </>
                 ) : (
-                  <path d={`M 310 ${h.y + 13} C 334 ${h.y + 13}, 334 72, 360 72`} fill="none" stroke="#0d9488" strokeWidth="1.5" markerEnd={`url(#${mhaArrId})`} />
+                  <path d={`M 310 ${h.y + 13} C 334 ${h.y + 13}, 334 72, 360 72`} fill="none" stroke="#4fd1c5" strokeWidth="1.5" markerEnd={`url(#${mhaArrId})`} />
                 )}
               </g>
             ))}
 
             {attnArch === 'gqa' && (
               <g>
-                <rect x="364" y="38" width="144" height="68" rx="10" fill="#ccfbf1" stroke="#0d9488" strokeWidth="2" />
-                <text x="436" y="65" textAnchor="middle" fontSize="12" fontWeight="800" fill="#0f766e">
+                <rect x="364" y="38" width="144" height="68" rx="10" fill="#163333" stroke="#4fd1c5" strokeWidth="2" />
+                <text x="436" y="65" textAnchor="middle" fontSize="12" fontWeight="800" fill="#4fd1c5">
                   共享同一组 K / V
                 </text>
-                <text x="436" y="84" textAnchor="middle" fontSize="10.5" fill="#115e59">
+                <text x="436" y="84" textAnchor="middle" fontSize="10.5" fill="#7dbdb6">
                   KV Cache 显存降为 1/4！
                 </text>
-                <line x1="508" y1="72" x2="574" y2="72" stroke="#7c3aed" strokeWidth="1.6" markerEnd={`url(#${mhaArrId})`} />
+                <line x1="508" y1="72" x2="574" y2="72" stroke="#b497f8" strokeWidth="1.6" markerEnd={`url(#${mhaArrId})`} />
               </g>
             )}
 
             {/* Right: Concat Output */}
-            <rect x="578" y="40" width="130" height="64" rx="10" fill="#f5f3ff" stroke="#c4b5fd" strokeWidth="1.5" />
-            <text x="643" y="66" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#6d28d9">
+            <rect x="578" y="40" width="130" height="64" rx="10" fill="#1b1629" stroke="#533e85" strokeWidth="1.5" />
+            <text x="643" y="66" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#b497f8">
               拼接合并 Concat
             </text>
-            <text x="643" y="86" textAnchor="middle" fontSize="10.5" fill="#4c1d95">
+            <text x="643" y="86" textAnchor="middle" fontSize="10.5" fill="#a796cf">
               × W_O 回到 [N, d]
             </text>
           </svg>
@@ -1356,7 +1356,7 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
         style={{
           marginTop: 16,
           borderColor: 'var(--q-border)',
-          background: '#f8fbff',
+          background: '#131c2b',
         }}
       >
         <div className="panel-title">
@@ -1375,7 +1375,7 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
           </li>
         </ul>
 
-        <div className="callout-strip" style={{ marginTop: 12, background: '#ffffff' }}>
+        <div className="callout-strip" style={{ marginTop: 12, background: '#0f0f11' }}>
           <div>
             <strong>一句话串联全流程：</strong>
           </div>

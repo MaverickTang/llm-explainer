@@ -219,10 +219,10 @@ export default function NeuralBasicsStage({ onStepVisited, onJumpChapter, global
                 <svg viewBox="0 0 760 132" className="local-svg-wide" style={{ width: '100%', height: 'auto', display: 'block' }}>
                 <defs>
                   <marker id={ch1ArrId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                    <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748b" />
+                    <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7a7873" />
                   </marker>
                   <marker id={ch1TealId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                    <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0d9488" />
+                    <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4fd1c5" />
                   </marker>
                 </defs>
 
@@ -230,54 +230,54 @@ export default function NeuralBasicsStage({ onStepVisited, onJumpChapter, global
                 <path
                   d="M 678 80 L 678 114 Q 678 120 670 120 L 112 120 Q 104 120 104 114 L 104 84"
                   fill="none"
-                  stroke="#0d9488"
+                  stroke="#4fd1c5"
                   strokeWidth="1.8"
                   strokeDasharray="5 4"
                   markerEnd={`url(#${ch1TealId})`}
                 />
-                <text x="391" y="104" textAnchor="middle" fontSize="11" fontWeight="700" fill="#0f766e">
+                <text x="391" y="104" textAnchor="middle" fontSize="11" fontWeight="700" fill="#4fd1c5">
                   将选中的新字“{currentSolitaire.pred}”拼回上文末尾 → 开始第 {Math.min(4, round + 2)} 轮
                 </text>
 
                 {/* Box 1: Current context */}
-                <rect x="12" y="20" width="184" height="60" rx="10" fill="#eff6ff" stroke="#93c5fd" strokeWidth="1.4" />
-                <text x="104" y="42" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#1d4ed8">
+                <rect x="12" y="20" width="184" height="60" rx="10" fill="#131c2b" stroke="#355582" strokeWidth="1.4" />
+                <text x="104" y="42" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#7ab3f8">
                   ① 当前上文（输入）
                 </text>
-                <text x="104" y="63" textAnchor="middle" fontSize="11" fill="#1e293b">
+                <text x="104" y="63" textAnchor="middle" fontSize="11" fill="#f2efe9">
                   “{currentSolitaire.input.slice(-8)}”
                 </text>
 
-                <line x1="196" y1="50" x2="224" y2="50" stroke="#64748b" strokeWidth="1.6" markerEnd={`url(#${ch1ArrId})`} />
+                <line x1="196" y1="50" x2="224" y2="50" stroke="#7a7873" strokeWidth="1.6" markerEnd={`url(#${ch1ArrId})`} />
 
                 {/* Box 2: Neural Net */}
-                <rect x="228" y="20" width="170" height="60" rx="10" fill="#fffbeb" stroke="#fcd34d" strokeWidth="1.4" />
-                <text x="313" y="42" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#b45309">
+                <rect x="228" y="20" width="170" height="60" rx="10" fill="#211b10" stroke="#6e5222" strokeWidth="1.4" />
+                <text x="313" y="42" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#eab354">
                   ② LLM 神经网络
                 </text>
-                <text x="313" y="62" textAnchor="middle" fontSize="10.5" fill="#78350f">
+                <text x="313" y="62" textAnchor="middle" fontSize="10.5" fill="#c9a566">
                   几十亿冻结权重协同打分
                 </text>
 
-                <line x1="398" y1="50" x2="426" y2="50" stroke="#64748b" strokeWidth="1.6" markerEnd={`url(#${ch1ArrId})`} />
+                <line x1="398" y1="50" x2="426" y2="50" stroke="#7a7873" strokeWidth="1.6" markerEnd={`url(#${ch1ArrId})`} />
 
                 {/* Box 3: Probability table */}
-                <rect x="430" y="20" width="150" height="60" rx="10" fill="#f5f3ff" stroke="#c4b5fd" strokeWidth="1.4" />
-                <text x="505" y="42" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#6d28d9">
+                <rect x="430" y="20" width="150" height="60" rx="10" fill="#1b1629" stroke="#533e85" strokeWidth="1.4" />
+                <text x="505" y="42" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#b497f8">
                   ③ 词表概率分布
                 </text>
-                <text x="505" y="62" textAnchor="middle" fontSize="10.5" fill="#4c1d95">
+                <text x="505" y="62" textAnchor="middle" fontSize="10.5" fill="#a796cf">
                   给几万个候选字算概率
                 </text>
 
-                <line x1="580" y1="50" x2="606" y2="50" stroke="#64748b" strokeWidth="1.6" markerEnd={`url(#${ch1ArrId})`} />
+                <line x1="580" y1="50" x2="606" y2="50" stroke="#7a7873" strokeWidth="1.6" markerEnd={`url(#${ch1ArrId})`} />
 
                 {/* Box 4: Picked word */}
-                <rect x="610" y="20" width="136" height="60" rx="10" fill="#f0fdf4" stroke="#86efac" strokeWidth="1.6" />
-                <text x="678" y="41" textAnchor="middle" fontSize="11" fontWeight="700" fill="#15803d">
+                <rect x="610" y="20" width="136" height="60" rx="10" fill="#102217" stroke="#28633e" strokeWidth="1.6" />
+                <text x="678" y="41" textAnchor="middle" fontSize="11" fontWeight="700" fill="#63d48c">
                   ④ 选中下 1 个字
                 </text>
-                <text x="678" y="64" textAnchor="middle" fontSize="15" fontWeight="800" fill="#166534">
+                <text x="678" y="64" textAnchor="middle" fontSize="15" fontWeight="800" fill="#89c29e">
                   “{currentSolitaire.pred}” ({currentSolitaire.prob})
                 </text>
               </svg>
@@ -409,7 +409,7 @@ export default function NeuralBasicsStage({ onStepVisited, onJumpChapter, global
                 <svg viewBox="0 0 660 192" className="local-svg-wide" style={{ width: '100%', height: 'auto', display: 'block' }}>
                 <defs>
                   <marker id={nArrId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                    <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748b" />
+                    <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7a7873" />
                   </marker>
                 </defs>
 
@@ -420,7 +420,7 @@ export default function NeuralBasicsStage({ onStepVisited, onJumpChapter, global
                   { y1: 149, x: x3, w: w3, prod: p3, name: 'w₃', label: '下雨' },
                 ].map((conn, idx) => {
                   const pos = conn.w >= 0;
-                  const strokeColor = pos ? '#2563eb' : '#e11d48';
+                  const strokeColor = pos ? '#7ab3f8' : '#d4735e';
                   const strokeW = 1.4 + Math.abs(conn.w) * 2.2;
                   const midX = 200;
                   const midY = (conn.y1 + 92) / 2;
@@ -441,8 +441,8 @@ export default function NeuralBasicsStage({ onStepVisited, onJumpChapter, global
                         width="116"
                         height="22"
                         rx="6"
-                        fill="#ffffff"
-                        stroke={pos ? '#bfdbfe' : '#fecdd3'}
+                        fill="#0f0f11"
+                        stroke={pos ? '#355582' : '#7a3f34'}
                         strokeWidth="1.2"
                       />
                       <text
@@ -463,14 +463,14 @@ export default function NeuralBasicsStage({ onStepVisited, onJumpChapter, global
                         width="104"
                         height="38"
                         rx="10"
-                        fill="#eff6ff"
-                        stroke="#93c5fd"
+                        fill="#131c2b"
+                        stroke="#355582"
                         strokeWidth="1.4"
                       />
-                      <text x="68" y={conn.y1 - 2} textAnchor="middle" fontSize="11" fontWeight="700" fill="#1d4ed8">
+                      <text x="68" y={conn.y1 - 2} textAnchor="middle" fontSize="11" fontWeight="700" fill="#7ab3f8">
                         {conn.label} x{idx + 1}
                       </text>
-                      <text x="68" y={conn.y1 + 12} textAnchor="middle" fontSize="11" fontWeight="700" fill="#1e293b">
+                      <text x="68" y={conn.y1 + 12} textAnchor="middle" fontSize="11" fontWeight="700" fill="#f2efe9">
                         {conn.x.toFixed(1)}
                       </text>
                     </g>
@@ -478,45 +478,45 @@ export default function NeuralBasicsStage({ onStepVisited, onJumpChapter, global
                 })}
 
                 {/* Center Summation Node (Σ) */}
-                <circle cx="315" cy="92" r="32" fill="#fffbeb" stroke="#d97706" strokeWidth="2" />
-                <text x="315" y="84" textAnchor="middle" fontSize="15" fontWeight="800" fill="#b45309">
+                <circle cx="315" cy="92" r="32" fill="#211b10" stroke="#eab354" strokeWidth="2" />
+                <text x="315" y="84" textAnchor="middle" fontSize="15" fontWeight="800" fill="#eab354">
                   Σ + b
                 </text>
-                <text x="315" y="102" textAnchor="middle" fontSize="11" fontWeight="700" fill="#78350f">
+                <text x="315" y="102" textAnchor="middle" fontSize="11" fontWeight="700" fill="#c9a566">
                   z={z.toFixed(2)}
                 </text>
-                <text x="315" y="142" textAnchor="middle" fontSize="10" fill="#71717a">
+                <text x="315" y="142" textAnchor="middle" fontSize="10" fill="#7a7873">
                   偏置 b = -0.3
                 </text>
 
                 {/* Arrow Sum -> ReLU */}
-                <line x1="347" y1="92" x2="380" y2="92" stroke="#64748b" strokeWidth="1.6" markerEnd={`url(#${nArrId})`} />
+                <line x1="347" y1="92" x2="380" y2="92" stroke="#7a7873" strokeWidth="1.6" markerEnd={`url(#${nArrId})`} />
 
                 {/* Live ReLU Mini-Graph (x: 384..514, y: 34..152) */}
-                <rect x="384" y="34" width="130" height="118" rx="10" fill="#ffffff" stroke="#d4cfc4" strokeWidth="1.3" />
-                <text x="449" y="50" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#475569">
+                <rect x="384" y="34" width="130" height="118" rx="10" fill="#0f0f11" stroke="#2d2d33" strokeWidth="1.3" />
+                <text x="449" y="50" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#a19f9a">
                   ReLU(z) = max(0, z)
                 </text>
                 {/* Axes */}
-                <line x1="396" y1={reluOriginY} x2="504" y2={reluOriginY} stroke="#cbd5e1" strokeWidth="1.2" />
-                <line x1={reluOriginX} y1="58" x2={reluOriginX} y2="142" stroke="#cbd5e1" strokeWidth="1.2" />
+                <line x1="396" y1={reluOriginY} x2="504" y2={reluOriginY} stroke="#2d2d33" strokeWidth="1.2" />
+                <line x1={reluOriginX} y1="58" x2={reluOriginX} y2="142" stroke="#2d2d33" strokeWidth="1.2" />
                 {/* ReLU curve */}
                 <polyline
                   points={`398,${reluOriginY} ${reluOriginX},${reluOriginY} 496,64`}
                   fill="none"
-                  stroke="#0d9488"
+                  stroke="#4fd1c5"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
                 {/* Live moving dot */}
-                <circle cx={dotX} cy={dotY} r="5.5" fill="#e11d48" stroke="#ffffff" strokeWidth="1.5" />
-                <text x="449" y="172" textAnchor="middle" fontSize="10" fill="#64748b">
+                <circle cx={dotX} cy={dotY} r="5.5" fill="#d4735e" stroke="#f2efe9" strokeWidth="1.5" />
+                <text x="449" y="172" textAnchor="middle" fontSize="10" fill="#7a7873">
                   蓝线=正权重 · 红线=负权重
                 </text>
 
                 {/* Arrow ReLU -> Output */}
-                <line x1="514" y1="92" x2="540" y2="92" stroke="#64748b" strokeWidth="1.6" markerEnd={`url(#${nArrId})`} />
+                <line x1="514" y1="92" x2="540" y2="92" stroke="#7a7873" strokeWidth="1.6" markerEnd={`url(#${nArrId})`} />
 
                 {/* Output Node */}
                 <rect
@@ -525,8 +525,8 @@ export default function NeuralBasicsStage({ onStepVisited, onJumpChapter, global
                   width="98"
                   height="72"
                   rx="12"
-                  fill={activated > 0.5 ? '#f0fdf4' : '#fff1f2'}
-                  stroke={activated > 0.5 ? '#16a34a' : '#e11d48'}
+                  fill={activated > 0.5 ? '#102217' : '#261614'}
+                  stroke={activated > 0.5 ? '#63d48c' : '#d4735e'}
                   strokeWidth="1.8"
                 />
                 <text
@@ -535,14 +535,14 @@ export default function NeuralBasicsStage({ onStepVisited, onJumpChapter, global
                   textAnchor="middle"
                   fontSize="11"
                   fontWeight="700"
-                  fill={activated > 0.5 ? '#15803d' : '#be123c'}
+                  fill={activated > 0.5 ? '#63d48c' : '#d4735e'}
                 >
                   最终输出 y
                 </text>
-                <text x="593" y="102" textAnchor="middle" fontSize="16" fontWeight="800" fill="#18181b">
+                <text x="593" y="102" textAnchor="middle" fontSize="16" fontWeight="800" fill="#f2efe9">
                   {activated.toFixed(2)}
                 </text>
-                <text x="593" y="119" textAnchor="middle" fontSize="10" fill="#52525b">
+                <text x="593" y="119" textAnchor="middle" fontSize="10" fill="#a19f9a">
                   {activated > 0.5 ? '去野餐！' : '不推荐'}
                 </text>
               </svg>
@@ -670,7 +670,7 @@ export default function NeuralBasicsStage({ onStepVisited, onJumpChapter, global
                             gap: 4,
                             padding: '6px 4px',
                             borderRadius: 7,
-                            background: '#ffffff',
+                            background: '#0f0f11',
                             border: '1px solid var(--q-border)',
                           }}
                         >
@@ -748,7 +748,7 @@ export default function NeuralBasicsStage({ onStepVisited, onJumpChapter, global
                                   whiteSpace: 'nowrap',
                                   fontWeight: isCol ? 800 : 500,
                                   border: isCol ? '1.5px solid var(--v-color)' : '1px solid var(--border)',
-                                  background: isCol ? 'var(--v-bg)' : '#fdfcfa',
+                                  background: isCol ? 'var(--v-bg)' : '#121214',
                                   color: isCol ? 'var(--v-color)' : 'var(--ink)',
                                 }}
                               >
@@ -770,7 +770,7 @@ export default function NeuralBasicsStage({ onStepVisited, onJumpChapter, global
               </div>
 
               {/* Bottom row: Output Y [1, 4] as TRUE 1 row × 4 columns aligned with W columns */}
-              <div className="mm-block" style={{ borderColor: 'var(--kv-border)', background: '#f7fefe' }}>
+              <div className="mm-block" style={{ borderColor: 'var(--kv-border)', background: '#0f2222' }}>
                 <div className="mm-label" style={{ color: 'var(--kv-color)' }}>
                   输出行向量 Y [1, 4]（1 行 × 4 列 · 点击切换高亮神经元列）
                 </div>
@@ -803,8 +803,8 @@ export default function NeuralBasicsStage({ onStepVisited, onJumpChapter, global
                             borderRadius: 8,
                             cursor: 'pointer',
                             border: active ? '2px solid var(--kv-color)' : '1px solid var(--border)',
-                            background: active ? '#ffffff' : '#fdfcfa',
-                            boxShadow: active ? '0 2px 8px rgba(13, 148, 136, 0.14)' : 'none',
+                            background: active ? '#121214' : '#121214',
+                            boxShadow: 'none',
                           }}
                         >
                           <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>
@@ -882,71 +882,71 @@ export default function NeuralBasicsStage({ onStepVisited, onJumpChapter, global
                 <svg viewBox="0 0 760 158" className="local-svg-wide" style={{ width: '100%', height: 'auto', display: 'block' }}>
                 <defs>
                   <marker id={tArrVId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                    <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#d97706" />
+                    <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#eab354" />
                   </marker>
                   <marker id={tArrKvId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                    <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0d9488" />
+                    <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4fd1c5" />
                   </marker>
                 </defs>
 
                 {/* Left: Training loop */}
-                <rect x="8" y="8" width="362" height="142" rx="12" fill="#fffdf7" stroke="#fde68a" strokeWidth="1.5" />
-                <text x="24" y="29" fontSize="12" fontWeight="700" fill="#b45309">
+                <rect x="8" y="8" width="362" height="142" rx="12" fill="#211b10" stroke="#6e5222" strokeWidth="1.5" />
+                <text x="24" y="29" fontSize="12" fontWeight="700" fill="#eab354">
                   阶段 A：训练（Training）—— 不断修改权重 W
                 </text>
 
-                <rect x="24" y="46" width="84" height="42" rx="8" fill="#ffffff" stroke="#fcd34d" />
-                <text x="66" y="65" textAnchor="middle" fontSize="11" fontWeight="700" fill="#18181b">真题文本</text>
-                <text x="66" y="80" textAnchor="middle" fontSize="10" fill="#71717a">前向预测</text>
+                <rect x="24" y="46" width="84" height="42" rx="8" fill="#0f0f11" stroke="#6e5222" />
+                <text x="66" y="65" textAnchor="middle" fontSize="11" fontWeight="700" fill="#f2efe9">真题文本</text>
+                <text x="66" y="80" textAnchor="middle" fontSize="10" fill="#7a7873">前向预测</text>
 
-                <line x1="108" y1="67" x2="128" y2="67" stroke="#d97706" strokeWidth="1.5" markerEnd={`url(#${tArrVId})`} />
+                <line x1="108" y1="67" x2="128" y2="67" stroke="#eab354" strokeWidth="1.5" markerEnd={`url(#${tArrVId})`} />
 
-                <rect x="132" y="46" width="102" height="42" rx="8" fill="#fef3c7" stroke="#f59e0b" />
-                <text x="183" y="65" textAnchor="middle" fontSize="11" fontWeight="700" fill="#b45309">权重矩阵 W</text>
-                <text x="183" y="80" textAnchor="middle" fontSize="10" fill="#78350f">持续微调更新</text>
+                <rect x="132" y="46" width="102" height="42" rx="8" fill="#2e2413" stroke="#6e5222" />
+                <text x="183" y="65" textAnchor="middle" fontSize="11" fontWeight="700" fill="#eab354">权重矩阵 W</text>
+                <text x="183" y="80" textAnchor="middle" fontSize="10" fill="#c9a566">持续微调更新</text>
 
-                <line x1="234" y1="67" x2="254" y2="67" stroke="#d97706" strokeWidth="1.5" markerEnd={`url(#${tArrVId})`} />
+                <line x1="234" y1="67" x2="254" y2="67" stroke="#eab354" strokeWidth="1.5" markerEnd={`url(#${tArrVId})`} />
 
-                <rect x="258" y="46" width="96" height="42" rx="8" fill="#fff1f2" stroke="#fda4af" />
-                <text x="306" y="65" textAnchor="middle" fontSize="11" fontWeight="700" fill="#be123c">算误差 Loss</text>
-                <text x="306" y="80" textAnchor="middle" fontSize="10" fill="#9f1239">对比标准答案</text>
+                <rect x="258" y="46" width="96" height="42" rx="8" fill="#261614" stroke="#7a3f34" />
+                <text x="306" y="65" textAnchor="middle" fontSize="11" fontWeight="700" fill="#d4735e">算误差 Loss</text>
+                <text x="306" y="80" textAnchor="middle" fontSize="10" fill="#c98c7e">对比标准答案</text>
 
                 {/* Backprop arrow */}
                 <path
                   d="M 306 88 L 306 118 L 183 118 L 183 92"
                   fill="none"
-                  stroke="#d97706"
+                  stroke="#eab354"
                   strokeWidth="1.6"
                   strokeDasharray="4 3"
                   markerEnd={`url(#${tArrVId})`}
                 />
-                <text x="244" y="136" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#b45309">
+                <text x="244" y="136" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#eab354">
                   反向传播纠错：w_new = w - η × 梯度
                 </text>
 
                 {/* Right: Inference one-way */}
-                <rect x="390" y="8" width="362" height="142" rx="12" fill="#f7fefe" stroke="#99f6e4" strokeWidth="1.5" />
-                <text x="406" y="29" fontSize="12" fontWeight="700" fill="#0f766e">
+                <rect x="390" y="8" width="362" height="142" rx="12" fill="#0f2222" stroke="#24635f" strokeWidth="1.5" />
+                <text x="406" y="29" fontSize="12" fontWeight="700" fill="#4fd1c5">
                   阶段 B：推理（Inference）—— 权重完全冻结
                 </text>
 
-                <rect x="406" y="50" width="84" height="46" rx="8" fill="#eff6ff" stroke="#93c5fd" />
-                <text x="448" y="70" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1d4ed8">你的提问</text>
-                <text x="448" y="85" textAnchor="middle" fontSize="10" fill="#475569">Prompt</text>
+                <rect x="406" y="50" width="84" height="46" rx="8" fill="#131c2b" stroke="#355582" />
+                <text x="448" y="70" textAnchor="middle" fontSize="11" fontWeight="700" fill="#7ab3f8">你的提问</text>
+                <text x="448" y="85" textAnchor="middle" fontSize="10" fill="#a19f9a">Prompt</text>
 
-                <line x1="490" y1="73" x2="514" y2="73" stroke="#0d9488" strokeWidth="1.6" markerEnd={`url(#${tArrKvId})`} />
+                <line x1="490" y1="73" x2="514" y2="73" stroke="#4fd1c5" strokeWidth="1.6" markerEnd={`url(#${tArrKvId})`} />
 
-                <rect x="518" y="50" width="118" height="46" rx="8" fill="#ccfbf1" stroke="#0d9488" />
-                <text x="577" y="70" textAnchor="middle" fontSize="11" fontWeight="700" fill="#0f766e">冻结权重 W 🔒</text>
-                <text x="577" y="85" textAnchor="middle" fontSize="10" fill="#115e59">只做单向前向计算</text>
+                <rect x="518" y="50" width="118" height="46" rx="8" fill="#163333" stroke="#4fd1c5" />
+                <text x="577" y="70" textAnchor="middle" fontSize="11" fontWeight="700" fill="#4fd1c5">冻结权重 W 🔒</text>
+                <text x="577" y="85" textAnchor="middle" fontSize="10" fill="#7dbdb6">只做单向前向计算</text>
 
-                <line x1="636" y1="73" x2="658" y2="73" stroke="#0d9488" strokeWidth="1.6" markerEnd={`url(#${tArrKvId})`} />
+                <line x1="636" y1="73" x2="658" y2="73" stroke="#4fd1c5" strokeWidth="1.6" markerEnd={`url(#${tArrKvId})`} />
 
-                <rect x="662" y="50" width="74" height="46" rx="8" fill="#f0fdf4" stroke="#86efac" />
-                <text x="699" y="70" textAnchor="middle" fontSize="11" fontWeight="700" fill="#15803d">吐出新字</text>
-                <text x="699" y="85" textAnchor="middle" fontSize="10" fill="#166534">无反向传播</text>
+                <rect x="662" y="50" width="74" height="46" rx="8" fill="#102217" stroke="#28633e" />
+                <text x="699" y="70" textAnchor="middle" fontSize="11" fontWeight="700" fill="#63d48c">吐出新字</text>
+                <text x="699" y="85" textAnchor="middle" fontSize="10" fill="#89c29e">无反向传播</text>
 
-                <text x="571" y="132" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="#0f766e">
+                <text x="571" y="132" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="#4fd1c5">
                   平时使用 ChatGPT / DeepSeek 聊天时，发生的全部都是阶段 B
                 </text>
               </svg>
@@ -954,7 +954,7 @@ export default function NeuralBasicsStage({ onStepVisited, onJumpChapter, global
             </div>
 
             <div className="grid-2" style={{ alignItems: 'start' }}>
-              <div className="panel-card" style={{ borderColor: 'var(--v-border)', background: '#fffdf7' }}>
+              <div className="panel-card" style={{ borderColor: 'var(--v-border)', background: '#211b10' }}>
                 <div className="panel-title">
                   <span style={{ color: 'var(--v-color)' }}>阶段 A：训练（Training）</span>
                   <span className="shape-badge v">权重不断被修改</span>
@@ -967,7 +967,7 @@ export default function NeuralBasicsStage({ onStepVisited, onJumpChapter, global
                 </ul>
               </div>
 
-              <div className="panel-card" style={{ borderColor: 'var(--kv-border)', background: '#f7fefe' }}>
+              <div className="panel-card" style={{ borderColor: 'var(--kv-border)', background: '#0f2222' }}>
                 <div className="panel-title">
                   <span style={{ color: 'var(--kv-color)' }}>阶段 B：推理（Inference）</span>
                   <span className="shape-badge kv">权重完全冻结</span>

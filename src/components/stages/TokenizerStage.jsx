@@ -56,11 +56,11 @@ const STEPS = [
 ];
 
 const SEMANTIC_POINTS = [
-  { word: '猫', x: 52, y: 36, color: '#2563eb' },
-  { word: '狗', x: 78, y: 48, color: '#2563eb' },
-  { word: '苹果', x: 185, y: 34, color: '#059669' },
-  { word: '香蕉', x: 210, y: 52, color: '#059669' },
-  { word: '开心', x: 125, y: 102, color: '#d97706' },
+  { word: '猫', x: 52, y: 36, color: '#7ab3f8' },
+  { word: '狗', x: 78, y: 48, color: '#7ab3f8' },
+  { word: '苹果', x: 185, y: 34, color: '#52d1a0' },
+  { word: '香蕉', x: 210, y: 52, color: '#52d1a0' },
+  { word: '开心', x: 125, y: 86, color: '#eab354' },
 ];
 
 export default function TokenizerStage({ onStepVisited, onJumpChapter, globalExpanded }) {
@@ -139,7 +139,7 @@ export default function TokenizerStage({ onStepVisited, onJumpChapter, globalExp
             <svg viewBox="0 0 760 92" className="local-svg-wide" style={{ width: '100%', height: 'auto', display: 'block' }}>
               <defs>
                 <marker id={tokArrId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748b" />
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7a7873" />
                 </marker>
               </defs>
               {pipeNodes.map((node, i) => {
@@ -157,7 +157,7 @@ export default function TokenizerStage({ onStepVisited, onJumpChapter, globalExp
                         y1="46"
                         x2={node.x - 4}
                         y2="46"
-                        stroke="#64748b"
+                        stroke="#7a7873"
                         strokeWidth="1.6"
                         markerEnd={`url(#${tokArrId})`}
                       />
@@ -168,8 +168,8 @@ export default function TokenizerStage({ onStepVisited, onJumpChapter, globalExp
                       width={node.w}
                       height="60"
                       rx="10"
-                      fill={isActive ? '#eff6ff' : isPassed ? '#f0fdfa' : '#f8fafc'}
-                      stroke={isActive ? '#2563eb' : isPassed ? '#5eead4' : '#cbd5e1'}
+                      fill={isActive ? '#131c2b' : isPassed ? '#0f2222' : '#17171a'}
+                      stroke={isActive ? '#7ab3f8' : isPassed ? '#24635f' : '#2d2d33'}
                       strokeWidth={isActive ? '2.2' : '1.4'}
                     />
                     <text
@@ -178,7 +178,7 @@ export default function TokenizerStage({ onStepVisited, onJumpChapter, globalExp
                       textAnchor="middle"
                       fontSize="11.5"
                       fontWeight="700"
-                      fill={isActive ? '#1d4ed8' : isPassed ? '#0f766e' : '#334155'}
+                      fill={isActive ? '#7ab3f8' : isPassed ? '#4fd1c5' : '#a19f9a'}
                     >
                       {node.title}
                     </text>
@@ -187,7 +187,7 @@ export default function TokenizerStage({ onStepVisited, onJumpChapter, globalExp
                       y="60"
                       textAnchor="middle"
                       fontSize="10"
-                      fill="#64748b"
+                      fill="#7a7873"
                     >
                       {node.sub}
                     </text>
@@ -324,18 +324,18 @@ export default function TokenizerStage({ onStepVisited, onJumpChapter, globalExp
                   为什么 Embedding 有效？（二维语义坐标示意图）
                 </div>
                 <svg viewBox="0 0 260 120" style={{ width: '100%', height: 115, display: 'block' }}>
-                  <rect x="0" y="0" width="260" height="120" rx="8" fill="#ffffff" />
-                  <circle cx="66" cy="42" r="28" fill="#eff6ff" stroke="#bfdbfe" strokeDasharray="3 3" />
-                  <circle cx="198" cy="43" r="30" fill="#ecfdf5" stroke="#a7f3d0" strokeDasharray="3 3" />
+                  <rect x="0" y="0" width="260" height="120" rx="8" fill="#0f0f11" />
+                  <circle cx="66" cy="42" r="28" fill="#131c2b" stroke="#355582" strokeDasharray="3 3" />
+                  <circle cx="198" cy="43" r="30" fill="#10221c" stroke="#245c47" strokeDasharray="3 3" />
                   {SEMANTIC_POINTS.map((p) => (
                     <g key={p.word}>
                       <circle cx={p.x} cy={p.y} r="4.5" fill={p.color} />
-                      <text x={p.x + 8} y={p.y + 4} fontSize="11" fontWeight="600" fill="#18181b">
+                      <text x={p.x + 8} y={p.y + 4} fontSize="11" fontWeight="600" fill="#f2efe9">
                         {p.word}
                       </text>
                     </g>
                   ))}
-                  <text x="10" y="112" fontSize="9.5" fill="#71717a">
+                  <text x="10" y="112" fontSize="9.5" fill="#7a7873">
                     意思相近的词在向量空间里抱团靠近（动物区 / 水果区）
                   </text>
                 </svg>
@@ -356,15 +356,15 @@ export default function TokenizerStage({ onStepVisited, onJumpChapter, globalExp
                 <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--kv-color)', marginBottom: 4 }}>
                   RoPE 旋转位置编码直觉：位置每加 1，向量指针顺势旋转 35°
                 </div>
-                <svg viewBox="0 0 345 164" style={{ width: '100%', height: 156, display: 'block', background: '#ffffff', borderRadius: 8 }}>
+                <svg viewBox="0 0 345 164" style={{ width: '100%', height: 156, display: 'block', background: '#0f0f11', borderRadius: 8 }}>
                   <defs>
                     <marker id={ropeArrId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-                      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0d9488" />
+                      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4fd1c5" />
                     </marker>
                   </defs>
-                  <circle cx="92" cy="112" r="44" fill="none" stroke="#e2e8f0" strokeDasharray="3 3" />
-                  <line x1="36" y1="112" x2="150" y2="112" stroke="#e2e8f0" />
-                  <line x1="92" y1="54" x2="92" y2="154" stroke="#e2e8f0" />
+                  <circle cx="92" cy="112" r="44" fill="none" stroke="#2d2d33" strokeDasharray="3 3" />
+                  <line x1="36" y1="112" x2="150" y2="112" stroke="#2d2d33" />
+                  <line x1="92" y1="54" x2="92" y2="154" stroke="#2d2d33" />
                   {data.tokens.map((tok, i) => {
                     const deg = i * 35;
                     const rad = (deg * Math.PI) / 180;
@@ -381,7 +381,7 @@ export default function TokenizerStage({ onStepVisited, onJumpChapter, globalExp
                           y1="112"
                           x2={x2}
                           y2={y2}
-                          stroke={active ? '#0d9488' : '#94a3b8'}
+                          stroke={active ? '#4fd1c5' : '#7a7873'}
                           strokeWidth={active ? '2.8' : '1.4'}
                           markerEnd={active ? `url(#${ropeArrId})` : undefined}
                         />
@@ -391,23 +391,23 @@ export default function TokenizerStage({ onStepVisited, onJumpChapter, globalExp
                           textAnchor={anchor}
                           fontSize="9.5"
                           fontWeight={active ? '800' : '600'}
-                          fill={active ? '#0f766e' : '#64748b'}
+                          fill={active ? '#4fd1c5' : '#7a7873'}
                         >
                           pos{i}({deg}°)
                         </text>
                       </g>
                     );
                   })}
-                  <text x="202" y="64" fontSize="11" fontWeight="700" fill="#0f766e">
+                  <text x="202" y="64" fontSize="11" fontWeight="700" fill="#4fd1c5">
                     当前高亮：pos={selectedIdx}
                   </text>
-                  <text x="202" y="84" fontSize="10.5" fill="#52525b">
+                  <text x="202" y="84" fontSize="10.5" fill="#a19f9a">
                     旋转角度 = {selectedIdx * 35}°
                   </text>
-                  <text x="202" y="106" fontSize="10" fill="#71717a">
+                  <text x="202" y="106" fontSize="10" fill="#7a7873">
                     词与词的相对距离只取决于
                   </text>
-                  <text x="202" y="121" fontSize="10" fill="#71717a">
+                  <text x="202" y="121" fontSize="10" fill="#7a7873">
                     两者指针之间的夹角差！
                   </text>
                 </svg>

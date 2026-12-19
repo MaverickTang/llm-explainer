@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import {
   Binary,
   BookMarked,
-  BookOpen,
   CheckCircle2,
   Database,
   Grid3X3,
@@ -27,6 +26,7 @@ const MAPS_STORAGE_KEY = 'llm-explainer-show-maps-v1';
 const CHAPTERS = [
   {
     id: 'ch1',
+    code: '01 / NEURAL BASICS',
     num: '第 1 章',
     title: '零基础入门：文字接龙与神经网络',
     short: '神经网络基础',
@@ -47,6 +47,7 @@ const CHAPTERS = [
   },
   {
     id: 'ch2',
+    code: '02 / TOKENIZER',
     num: '第 2 章',
     title: '文本如何变成数字？',
     short: '分词与词向量',
@@ -67,6 +68,7 @@ const CHAPTERS = [
   },
   {
     id: 'ch3',
+    code: '03 / ATTENTION',
     num: '第 3 章',
     title: 'Transformer 的灵魂：自注意力',
     short: 'Q/K/V 与掩码',
@@ -87,6 +89,7 @@ const CHAPTERS = [
   },
   {
     id: 'ch4',
+    code: '04 / TRANSFORMER',
     num: '第 4 章',
     title: '搭成完整大模型',
     short: '残差、FFN 与选词',
@@ -107,6 +110,7 @@ const CHAPTERS = [
   },
   {
     id: 'ch5',
+    code: '05 / KV CACHE',
     num: '第 5 章',
     title: '为什么是一个字一个字蹦出来？',
     short: 'Prefill 与 KV Cache',
@@ -127,6 +131,7 @@ const CHAPTERS = [
   },
   {
     id: 'ch6',
+    code: '06 / ALIGNMENT',
     num: '第 6 章',
     title: '从“会接龙”到“好用的 AI 助手”',
     short: '对齐、幻觉与推理',
@@ -209,6 +214,40 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <header className="site-header">
+        <div className="header-inner">
+          <div className="brand-group">
+            <a href="https://mavericreate.top/" className="brand">
+              Remus Tang
+            </a>
+            <span className="brand-sep" aria-hidden="true">/</span>
+            <span className="brand-sub mono">LLM EXPLAINER</span>
+          </div>
+          <nav className="site-nav" aria-label="主站导航">
+            <a href="https://mavericreate.top/">
+              Home <span className="arrow" aria-hidden="true">↗</span>
+            </a>
+            <a href="https://www.mavericreate.top/Blogs" target="_blank" rel="noreferrer">
+              Blog <span className="arrow" aria-hidden="true">↗</span>
+            </a>
+            <a
+              href="https://github.com/MaverickTang/llm-explainer"
+              target="_blank"
+              rel="noreferrer"
+            >
+              GitHub <span className="arrow" aria-hidden="true">↗</span>
+            </a>
+            <button
+              type="button"
+              className="lang-toggle"
+              onClick={() => setGlossaryOpen(true)}
+            >
+              术语速查
+            </button>
+          </nav>
+        </div>
+      </header>
+
       <nav className="mobile-nav" aria-label="章节导航">
         <button
           type="button"
@@ -306,16 +345,16 @@ export default function App() {
         <main className="content-col">
           <header className="hero-card">
             <div className="hero-top-row">
-              <div className="hero-badge">
-                <BookOpen size={14} /> 零基础交互图解 · 纯静态网站（可直接部署 GitHub Pages）
+              <div className="eyebrow">
+                <span className="eyebrow-dot" aria-hidden="true" />
+                <span>INTERACTIVE GUIDE · LLM FUNDAMENTALS</span>
               </div>
               <button
                 type="button"
-                className="ctrl-btn"
-                style={{ fontSize: 12.5 }}
+                className="lang-toggle"
                 onClick={() => setGlossaryOpen(true)}
               >
-                <BookMarked size={14} /> 术语速查词典
+                <BookMarked size={12} /> 术语速查词典
               </button>
             </div>
             <h1>大语言模型（LLM）是怎么工作的？</h1>
@@ -333,7 +372,9 @@ export default function App() {
                 <div className="chapter-header">
                   <div>
                     <div className="chapter-kicker">
-                      {ch.num} · {ch.short}
+                      <span className="mono">{ch.code}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{ch.num}</span>
                     </div>
                     <h2>{ch.title}</h2>
                   </div>
@@ -377,7 +418,22 @@ export default function App() {
           })}
 
           <footer className="site-footer">
-            大语言模型工作原理零基础交互指南 · 基于 React + Vite 构建（执行 <code>npm run build</code> 即可生成纯静态 <code>dist/</code> 部署至 GitHub Pages）
+            <div className="site-footer-inner">
+              <span>Remus (Haotian) Tang · 大语言模型工作原理零基础交互指南</span>
+              <div className="site-footer-links">
+                <a href="https://mavericreate.top/">Home</a>
+                <a href="https://www.mavericreate.top/Blogs" target="_blank" rel="noreferrer">
+                  Blog
+                </a>
+                <a
+                  href="https://github.com/MaverickTang/llm-explainer"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  GitHub
+                </a>
+              </div>
+            </div>
           </footer>
         </main>
       </div>

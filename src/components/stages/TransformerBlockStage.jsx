@@ -223,15 +223,15 @@ export default function TransformerBlockStage({ onStepVisited, onJumpChapter, gl
   const stateBadge = (id) => (step === id ? '执行中' : step > id ? '已完成' : '待执行');
   const boxColors = (id, activeFill, activeStroke, activeText) => {
     if (step === id) return { fill: activeFill, stroke: activeStroke, sw: 2.2, text: activeText };
-    if (step > id) return { fill: '#f0fdfa', stroke: '#5eead4', sw: 1.4, text: '#0f766e' };
-    return { fill: '#f8fafc', stroke: '#cbd5e1', sw: 1.3, text: '#475569' };
+    if (step > id) return { fill: '#0f2222', stroke: '#24635f', sw: 1.4, text: '#4fd1c5' };
+    return { fill: '#17171a', stroke: '#2d2d33', sw: 1.3, text: '#a19f9a' };
   };
 
-  const c0 = boxColors(0, '#eff6ff', '#2563eb', '#1d4ed8');
-  const c1 = boxColors(1, '#f5f3ff', '#7c3aed', '#6d28d9');
-  const c2 = boxColors(2, '#fffbeb', '#d97706', '#b45309');
-  const c3 = boxColors(3, '#f0fdfa', '#0d9488', '#0f766e');
-  const c4 = boxColors(4, '#fff1f2', '#e11d48', '#be123c');
+  const c0 = boxColors(0, '#131c2b', '#7ab3f8', '#7ab3f8');
+  const c1 = boxColors(1, '#1b1629', '#b497f8', '#b497f8');
+  const c2 = boxColors(2, '#211b10', '#eab354', '#eab354');
+  const c3 = boxColors(3, '#0f2222', '#4fd1c5', '#4fd1c5');
+  const c4 = boxColors(4, '#261614', '#d4735e', '#d4735e');
 
   return (
     <div>
@@ -262,22 +262,22 @@ export default function TransformerBlockStage({ onStepVisited, onJumpChapter, gl
               <span>Transformer Block 内部架构图（点击切换步）</span>
               <span className="shape-badge q">第 {step + 1}/5 环</span>
             </div>
-            <svg viewBox="0 0 380 422" style={{ width: '100%', height: 'auto', display: 'block', background: '#fcfbf8', borderRadius: 10, border: '1px solid var(--border)' }}>
+            <svg viewBox="0 0 380 422" style={{ width: '100%', height: 'auto', display: 'block', background: '#121214', borderRadius: 10, border: '1px solid var(--border)' }}>
               <defs>
                 <marker id={blkArrId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748b" />
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7a7873" />
                 </marker>
                 <marker id={resBlueId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563eb" />
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7ab3f8" />
                 </marker>
                 <marker id={resAmberId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#d97706" />
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#eab354" />
                 </marker>
               </defs>
 
               {/* Input node */}
-              <rect x="115" y="8" width="196" height="26" rx="8" fill="#f4f2ec" stroke="#d4cfc4" />
-              <text x="213" y="25" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#18181b">
+              <rect x="115" y="8" width="196" height="26" rx="8" fill="#17171a" stroke="#2d2d33" />
+              <text x="213" y="25" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#f2efe9">
                 输入向量 X [seq, d]
               </text>
 
@@ -289,7 +289,7 @@ export default function TransformerBlockStage({ onStepVisited, onJumpChapter, gl
                   width="346"
                   height="286"
                   rx="14"
-                  fill={step === 3 ? '#f0fdfa' : '#ffffff'}
+                  fill={step === 3 ? '#0f2222' : '#0f0f11'}
                   fillOpacity={step === 3 ? '0.65' : '0.8'}
                   stroke={c3.stroke}
                   strokeWidth={step === 3 ? '2.2' : '1.4'}
@@ -304,19 +304,19 @@ export default function TransformerBlockStage({ onStepVisited, onJumpChapter, gl
               </g>
 
               {/* Vertical entry arrow cleanly passing between the left/right header texts */}
-              <line x1="213" y1="34" x2="213" y2="75" stroke="#64748b" strokeWidth="1.5" markerEnd={`url(#${blkArrId})`} />
+              <line x1="213" y1="34" x2="213" y2="75" stroke="#7a7873" strokeWidth="1.5" markerEnd={`url(#${blkArrId})`} />
 
               {/* Residual 1 Bypass Arc (Left side) */}
               <path
                 d="M 213 64 L 68 64 Q 56 64 56 76 L 56 192 Q 56 204 68 204 L 195 204"
                 fill="none"
-                stroke="#2563eb"
+                stroke="#7ab3f8"
                 strokeWidth={step === 1 ? '2.2' : '1.5'}
                 strokeDasharray="4 3"
                 markerEnd={`url(#${resBlueId})`}
               />
-              <rect x="30" y="124" width="52" height="22" rx="8" fill="#eff6ff" stroke="#93c5fd" />
-              <text x="56" y="139" textAnchor="middle" fontSize="10" fontWeight="700" fill="#1d4ed8">
+              <rect x="30" y="124" width="52" height="22" rx="8" fill="#131c2b" stroke="#355582" />
+              <text x="56" y="139" textAnchor="middle" fontSize="10" fontWeight="700" fill="#7ab3f8">
                 残差 +x
               </text>
 
@@ -326,11 +326,11 @@ export default function TransformerBlockStage({ onStepVisited, onJumpChapter, gl
                 <text x="213" y="97" textAnchor="middle" fontSize="11.5" fontWeight="700" fill={c0.text}>
                   ① RMSNorm 归一化（{stateBadge(0)}）
                 </text>
-                <text x="213" y="112" textAnchor="middle" fontSize="10" fill="#64748b">
+                <text x="213" y="112" textAnchor="middle" fontSize="10" fill="#7a7873">
                   数值尺度拉回稳定，防越算越炸
                 </text>
               </g>
-              <line x1="213" y1="120" x2="213" y2="134" stroke="#64748b" strokeWidth="1.5" markerEnd={`url(#${blkArrId})`} />
+              <line x1="213" y1="120" x2="213" y2="134" stroke="#7a7873" strokeWidth="1.5" markerEnd={`url(#${blkArrId})`} />
 
               {/* Step 1: Self-Attention */}
               <g style={{ cursor: 'pointer' }} onClick={() => handleStep(1)}>
@@ -338,28 +338,28 @@ export default function TransformerBlockStage({ onStepVisited, onJumpChapter, gl
                 <text x="213" y="157" textAnchor="middle" fontSize="11.5" fontWeight="700" fill={c1.text}>
                   ② Self-Attention（{stateBadge(1)}）
                 </text>
-                <text x="213" y="173" textAnchor="middle" fontSize="10" fill="#64748b">
+                <text x="213" y="173" textAnchor="middle" fontSize="10" fill="#7a7873">
                   词与词横向开会交流上下文
                 </text>
               </g>
-              <line x1="213" y1="182" x2="213" y2="190" stroke="#64748b" strokeWidth="1.5" />
+              <line x1="213" y1="182" x2="213" y2="190" stroke="#7a7873" strokeWidth="1.5" />
 
               {/* Residual 1 (+) circle */}
-              <circle cx="213" cy="204" r="12" fill="#eff6ff" stroke="#2563eb" strokeWidth="1.8" />
-              <text x="213" y="209" textAnchor="middle" fontSize="14" fontWeight="800" fill="#1d4ed8">+</text>
-              <line x1="213" y1="216" x2="213" y2="230" stroke="#64748b" strokeWidth="1.5" markerEnd={`url(#${blkArrId})`} />
+              <circle cx="213" cy="204" r="12" fill="#131c2b" stroke="#7ab3f8" strokeWidth="1.8" />
+              <text x="213" y="209" textAnchor="middle" fontSize="14" fontWeight="800" fill="#7ab3f8">+</text>
+              <line x1="213" y1="216" x2="213" y2="230" stroke="#7a7873" strokeWidth="1.5" markerEnd={`url(#${blkArrId})`} />
 
               {/* Residual 2 Bypass Arc (Left side) */}
               <path
                 d="M 213 222 L 76 222 Q 64 222 64 234 L 64 300 Q 64 312 76 312 L 195 312"
                 fill="none"
-                stroke="#d97706"
+                stroke="#eab354"
                 strokeWidth={step === 2 ? '2.2' : '1.5'}
                 strokeDasharray="4 3"
                 markerEnd={`url(#${resAmberId})`}
               />
-              <rect x="36" y="256" width="52" height="22" rx="8" fill="#fffbeb" stroke="#fde68a" />
-              <text x="62" y="271" textAnchor="middle" fontSize="10" fontWeight="700" fill="#b45309">
+              <rect x="36" y="256" width="52" height="22" rx="8" fill="#211b10" stroke="#6e5222" />
+              <text x="62" y="271" textAnchor="middle" fontSize="10" fontWeight="700" fill="#eab354">
                 残差 +x
               </text>
 
@@ -369,21 +369,21 @@ export default function TransformerBlockStage({ onStepVisited, onJumpChapter, gl
                 <text x="213" y="253" textAnchor="middle" fontSize="11.5" fontWeight="700" fill={c2.text}>
                   ③ RMSNorm → FFN（{stateBadge(2)}）
                 </text>
-                <text x="213" y="269" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="#78350f">
+                <text x="213" y="269" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="#c9a566">
                   升维再降维：d → 4d → d
                 </text>
-                <text x="213" y="282" textAnchor="middle" fontSize="9.5" fill="#92400e">
+                <text x="213" y="282" textAnchor="middle" fontSize="9.5" fill="#c9a566">
                   每个词闭门消化并检索参数知识
                 </text>
               </g>
-              <line x1="213" y1="288" x2="213" y2="298" stroke="#64748b" strokeWidth="1.5" />
+              <line x1="213" y1="288" x2="213" y2="298" stroke="#7a7873" strokeWidth="1.5" />
 
               {/* Residual 2 (+) circle */}
-              <circle cx="213" cy="312" r="12" fill="#fffbeb" stroke="#d97706" strokeWidth="1.8" />
-              <text x="213" y="317" textAnchor="middle" fontSize="14" fontWeight="800" fill="#b45309">+</text>
+              <circle cx="213" cy="312" r="12" fill="#211b10" stroke="#eab354" strokeWidth="1.8" />
+              <text x="213" y="317" textAnchor="middle" fontSize="14" fontWeight="800" fill="#eab354">+</text>
 
               {/* Exit to LM Head */}
-              <line x1="213" y1="324" x2="213" y2="358" stroke="#64748b" strokeWidth="1.6" markerEnd={`url(#${blkArrId})`} />
+              <line x1="213" y1="324" x2="213" y2="358" stroke="#7a7873" strokeWidth="1.6" markerEnd={`url(#${blkArrId})`} />
 
               {/* Step 4: LM Head */}
               <g style={{ cursor: 'pointer' }} onClick={() => handleStep(4)}>
@@ -391,7 +391,7 @@ export default function TransformerBlockStage({ onStepVisited, onJumpChapter, gl
                 <text x="213" y="382" textAnchor="middle" fontSize="12" fontWeight="700" fill={c4.text}>
                   ⑤ LM Head → 整本词表打分（{stateBadge(4)}）
                 </text>
-                <text x="213" y="400" textAnchor="middle" fontSize="10" fill="#881337">
+                <text x="213" y="400" textAnchor="middle" fontSize="10" fill="#c98c7e">
                   取最后一行乘词表矩阵 [d, Vocab] → 选词输出
                 </text>
               </g>
@@ -447,7 +447,7 @@ export default function TransformerBlockStage({ onStepVisited, onJumpChapter, gl
                   {rawVec.map((val, d) => (
                     <div key={d} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 5 }}>
                       <span className="mono" style={{ width: 42, fontSize: 11.5 }}>维度 {d}</span>
-                      <div style={{ flex: 1, height: 14, borderRadius: 5, background: '#fff', overflow: 'hidden' }}>
+                      <div style={{ flex: 1, height: 14, borderRadius: 5, background: '#0f0f11', overflow: 'hidden' }}>
                         <div
                           style={{
                             width: `${Math.min(100, (Math.abs(val) / 10) * 100)}%`,
@@ -471,7 +471,7 @@ export default function TransformerBlockStage({ onStepVisited, onJumpChapter, gl
                   {normVec.map((val, d) => (
                     <div key={d} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 5 }}>
                       <span className="mono" style={{ width: 42, fontSize: 11.5 }}>维度 {d}</span>
-                      <div style={{ flex: 1, height: 14, borderRadius: 5, background: '#fff', overflow: 'hidden' }}>
+                      <div style={{ flex: 1, height: 14, borderRadius: 5, background: '#0f0f11', overflow: 'hidden' }}>
                         <div
                           style={{
                             width: `${(Math.abs(val) / 2.0) * 100}%`,
@@ -560,7 +560,7 @@ export default function TransformerBlockStage({ onStepVisited, onJumpChapter, gl
                     return (
                       <div key={pt.layer} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                         <span className="mono" style={{ width: 52, fontSize: 11.5 }}>第 {pt.layer} 层</span>
-                        <div style={{ flex: 1, height: 14, borderRadius: 5, background: '#fff', overflow: 'hidden' }}>
+                        <div style={{ flex: 1, height: 14, borderRadius: 5, background: '#0f0f11', overflow: 'hidden' }}>
                           <div
                             style={{
                               width: `${Math.max(2, pct)}%`,
@@ -608,16 +608,16 @@ export default function TransformerBlockStage({ onStepVisited, onJumpChapter, gl
                 </div>
 
                 <div className="global-pipeline-scroll">
-                  <svg viewBox="0 0 430 236" style={{ width: '100%', minWidth: 320, height: 'auto', display: 'block', background: '#fcfbf8', borderRadius: 10, border: '1px solid var(--border)' }}>
+                  <svg viewBox="0 0 430 236" style={{ width: '100%', minWidth: 320, height: 'auto', display: 'block', background: '#121214', borderRadius: 10, border: '1px solid var(--border)' }}>
                     <defs>
                       <marker id={ffnArrId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-                        <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748b" />
+                        <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7a7873" />
                       </marker>
                     </defs>
 
-                    <text x="52" y="18" textAnchor="middle" fontSize="10" fontWeight="700" fill="#2563eb">输入 d=3</text>
-                    <text x="215" y="18" textAnchor="middle" fontSize="10" fontWeight="700" fill="#b45309">升维隐藏层（演示 2d=6，真实 4d）</text>
-                    <text x="378" y="18" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0f766e">压缩回 d=3</text>
+                    <text x="52" y="18" textAnchor="middle" fontSize="10" fontWeight="700" fill="#7ab3f8">输入 d=3</text>
+                    <text x="215" y="18" textAnchor="middle" fontSize="10" fontWeight="700" fill="#eab354">升维隐藏层（演示 2d=6，真实 4d）</text>
+                    <text x="378" y="18" textAnchor="middle" fontSize="10" fontWeight="700" fill="#4fd1c5">压缩回 d=3</text>
 
                     {/* Connections Input -> Hidden */}
                     {ffnData.x.map((_, i) =>
@@ -632,7 +632,7 @@ export default function TransformerBlockStage({ onStepVisited, onJumpChapter, gl
                             y1={y1}
                             x2="152"
                             y2={y2}
-                            stroke={lit ? '#d97706' : '#e2e8f0'}
+                            stroke={lit ? '#eab354' : '#2d2d33'}
                             strokeWidth={lit ? '1.3' : '0.8'}
                             strokeOpacity={lit ? '0.65' : '0.6'}
                           />
@@ -653,7 +653,7 @@ export default function TransformerBlockStage({ onStepVisited, onJumpChapter, gl
                             y1={y1}
                             x2="346"
                             y2={y2}
-                            stroke={lit ? '#0d9488' : '#e2e8f0'}
+                            stroke={lit ? '#4fd1c5' : '#2d2d33'}
                             strokeWidth={lit ? '1.3' : '0.8'}
                             strokeOpacity={lit ? '0.65' : '0.6'}
                           />
@@ -664,9 +664,9 @@ export default function TransformerBlockStage({ onStepVisited, onJumpChapter, gl
                     {/* Left Input Nodes */}
                     {ffnData.x.map((xv, i) => (
                       <g key={`xi-${i}`}>
-                        <rect x="20" y={46 + i * 62} width="62" height="32" rx="8" fill="#eff6ff" stroke="#93c5fd" strokeWidth="1.4" />
-                        <text x="51" y={60 + i * 62} textAnchor="middle" fontSize="9.5" fill="#1d4ed8">特征 x{i + 1}</text>
-                        <text x="51" y={73 + i * 62} textAnchor="middle" fontSize="11" fontWeight="700" fill="#1e293b">{xv.toFixed(1)}</text>
+                        <rect x="20" y={46 + i * 62} width="62" height="32" rx="8" fill="#131c2b" stroke="#355582" strokeWidth="1.4" />
+                        <text x="51" y={60 + i * 62} textAnchor="middle" fontSize="9.5" fill="#7ab3f8">特征 x{i + 1}</text>
+                        <text x="51" y={73 + i * 62} textAnchor="middle" fontSize="11" fontWeight="700" fill="#f2efe9">{xv.toFixed(1)}</text>
                       </g>
                     ))}
 
@@ -682,8 +682,8 @@ export default function TransformerBlockStage({ onStepVisited, onJumpChapter, gl
                             width="124"
                             height="25"
                             rx="7"
-                            fill={lit ? '#fef3c7' : '#f1f5f9'}
-                            stroke={lit ? '#d97706' : '#cbd5e1'}
+                            fill={lit ? '#2e2413' : '#17171a'}
+                            stroke={lit ? '#eab354' : '#2d2d33'}
                             strokeWidth={lit ? '1.8' : '1.1'}
                           />
                           <text
@@ -691,7 +691,7 @@ export default function TransformerBlockStage({ onStepVisited, onJumpChapter, gl
                             y={45 + j * 31}
                             fontSize="10.5"
                             fontWeight={lit ? '700' : '500'}
-                            fill={lit ? '#92400e' : '#94a3b8'}
+                            fill={lit ? '#c9a566' : '#7a7873'}
                           >
                             {label}
                           </text>
@@ -701,7 +701,7 @@ export default function TransformerBlockStage({ onStepVisited, onJumpChapter, gl
                             textAnchor="end"
                             fontSize="10.5"
                             fontWeight="700"
-                            fill={lit ? '#b45309' : '#94a3b8'}
+                            fill={lit ? '#eab354' : '#7a7873'}
                           >
                             {lit ? val.toFixed(2) : '0.00'}
                           </text>
@@ -712,9 +712,9 @@ export default function TransformerBlockStage({ onStepVisited, onJumpChapter, gl
                     {/* Right Output Nodes */}
                     {ffnData.out.map((ov, d) => (
                       <g key={`xo-${d}`}>
-                        <rect x="348" y={46 + d * 62} width="64" height="32" rx="8" fill="#f0fdfa" stroke="#5eead4" strokeWidth="1.4" />
-                        <text x="380" y={60 + d * 62} textAnchor="middle" fontSize="9.5" fill="#0f766e">知识增量</text>
-                        <text x="380" y={73 + d * 62} textAnchor="middle" fontSize="11" fontWeight="700" fill="#18181b">
+                        <rect x="348" y={46 + d * 62} width="64" height="32" rx="8" fill="#0f2222" stroke="#24635f" strokeWidth="1.4" />
+                        <text x="380" y={60 + d * 62} textAnchor="middle" fontSize="9.5" fill="#4fd1c5">知识增量</text>
+                        <text x="380" y={73 + d * 62} textAnchor="middle" fontSize="11" fontWeight="700" fill="#f2efe9">
                           {ov >= 0 ? `+${ov.toFixed(2)}` : ov.toFixed(2)}
                         </text>
                       </g>
@@ -854,7 +854,7 @@ export default function TransformerBlockStage({ onStepVisited, onJumpChapter, gl
                     marginTop: 10,
                     padding: 11,
                     borderRadius: 10,
-                    background: '#f8fbff',
+                    background: '#131c2b',
                     border: '1px solid var(--q-border)',
                     fontSize: 12.5,
                     lineHeight: 1.7,
@@ -881,7 +881,7 @@ export default function TransformerBlockStage({ onStepVisited, onJumpChapter, gl
                   style={{
                     padding: 10,
                     borderRadius: 9,
-                    background: '#f8fbff',
+                    background: '#131c2b',
                     border: '1px solid var(--q-border)',
                     fontSize: 12,
                     lineHeight: 1.65,

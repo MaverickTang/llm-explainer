@@ -71,7 +71,7 @@ llm-explainer/
 ├── dist/                               # npm run build 生成的纯静态部署产物
 └── src/
     ├── main.jsx                        # React 挂载入口
-    ├── index.css                       # 暖白科学出版风设计系统与全局语义色彩变量
+    ├── index.css                       # 对齐 mavericreate.top 的曜石暗黑极简出版风设计系统与全局语义变量
     ├── App.jsx                         # 顶层布局、localStorage 进度保存、术语弹窗、6 章与测验注册表
     └── components/
         ├── PipelineMap.jsx             # 端到端全景总流程图（顶部与每章内嵌步进联动高亮，支持自定义光流序列）
@@ -92,18 +92,21 @@ llm-explainer/
 
 ## 4. 视觉规范与组件扩展约定
 
-### 4.1 全局语义色彩变量（定义于 `src/index.css` `:root`）
-全站 6 个章节必须保持语义颜色一致，避免读者混淆：
+### 4.1 视觉规范与全局语义色彩变量（对齐 `mavericreate.top`，定义于 `src/index.css` `:root`）
+- **底座色板**：主背景 `--bg: #0b0b0c`、卡片 `--surface: #121214`、画布 `--surface-stage: #0f0f11`、正文 `--ink: #f2efe9`、次要文字 `--ink-muted: #a19f9a`、微标签 `--ink-subtle: #6c6a66`、细线边框 `--border: rgba(255, 255, 255, 0.09)`、签名强调色 `--accent: #d4735e`（陶土珊瑚）。
+- **容器与字体**：大容器直角 `0px` + 零阴影，交互胶囊 `999px`；标题/正文使用 `Inter` + 系统中文字体回退，微标签与代码使用 `JetBrains Mono` + `ui-monospace`。
 
-| 语义角色 | CSS 变量（文字 / 背景 / 边框） | 含义 |
+全站 6 个章节必须保持以下暗色适配语义颜色一致，避免读者混淆：
+
+| 语义角色 | CSS 变量（主色 / 暗底 / 暗边） | 含义 |
 |---|---|---|
-| Query / 输入行 | `--q-color` (`#2563eb`) / `--q-bg` / `--q-border` | 当前查询向量、输入矩阵行 |
-| Key 索引键 | `--k-color` (`#059669`) / `--k-bg` / `--k-border` | Attention 中的 Key |
-| Value / 训练参数 | `--v-color` (`#d97706`) / `--v-bg` / `--v-border` | Attention 中的 Value、神经元权重/训练期 |
-| 权重 / 概率分布 | `--w-color` (`#7c3aed`) / `--w-bg` / `--w-border` | 注意力权重热力图、概率条 |
-| KV Cache / 已完成 | `--kv-color` (`#0d9488`) / `--kv-bg` / `--kv-border` | 历史缓存槽位、已完成状态 |
-| 高亮 / 丢弃 / 瓶颈 | `--hot-color` (`#e11d48`) / `--hot-bg` / `--hot-border` | 新写入槽位、被否决/裁剪、瓶颈警示 |
-| 正确 / 通过 | `--ok-color` (`#16a34a`) / `--ok-bg` / `--ok-border` | 命中确认、掌握标记 |
+| Query / 输入行 | `--q-color` (`#7ab3f8`) / `rgba(122,179,248,0.12)` / `rgba(122,179,248,0.34)` | 当前查询向量、输入矩阵行 |
+| Key 索引键 | `--k-color` (`#52d1a0`) / `rgba(82,209,160,0.11)` / `rgba(82,209,160,0.34)` | Attention 中的 Key |
+| Value / 训练参数 | `--v-color` (`#eab354`) / `rgba(234,179,84,0.11)` / `rgba(234,179,84,0.34)` | Attention 中的 Value、神经元权重/训练期 |
+| 权重 / 概率分布 | `--w-color` (`#b497f8`) / `rgba(180,151,248,0.12)` / `rgba(180,151,248,0.36)` | 注意力权重热力图、概率条 |
+| KV Cache / 已完成 | `--kv-color` (`#4fd1c5`) / `rgba(79,209,197,0.11)` / `rgba(79,209,197,0.34)` | 历史缓存槽位、已完成状态 |
+| 高亮 / 丢弃 / 瓶颈 | `--hot-color` (`#d4735e`) / `rgba(212,115,94,0.13)` / `rgba(212,115,94,0.40)` | 新写入槽位、被否决/裁剪、瓶颈警示（与主站陶土色统一） |
+| 正确 / 通过 | `--ok-color` (`#63d48c`) / `rgba(99,212,140,0.11)` / `rgba(99,212,140,0.34)` | 命中确认、掌握标记 |
 
 ### 4.2 `StepControls` 组件接口（`src/components/StepControls.jsx`）
 每章 Stage 组件都通过 `<StepControls>` 渲染统一的控制条、步骤胶囊、步骤标题说明和右侧张量维度胶囊：
