@@ -178,6 +178,30 @@ const TERMS = [
     chLabel: '第 6 章',
     desc: 'CoT 先生成中间推理步骤再给答案，本质是给自己留草稿纸；Agent 把搜索/代码结果接回上下文继续推理。',
   },
+  {
+    term: 'HBM / VRAM（GPU 显存大仓库）',
+    zh: '显卡高带宽显存',
+    cat: '推理与缓存',
+    chId: 'ch7',
+    chLabel: '第 7 章',
+    desc: '存放常驻模型冻结权重、历史 KV Cache 与中间激活的显卡大仓库（如 RTX A5000 为 24 GB）。Decode 阶段真正的瓶颈就是从这里往芯片内部搬数据。',
+  },
+  {
+    term: 'SRAM & Tensor Core（片上缓存与计算核心）',
+    zh: 'GPU 芯片内部高速缓存与算力引擎',
+    cat: '推理与缓存',
+    chId: 'ch7',
+    chLabel: '第 7 章',
+    desc: '位于 GPU 芯片核心内部，容量极小（几十 MB）但读写极快；所有矩阵乘法和分块 Softmax 都在这里瞬间算完，绝大多数时间在等 HBM 把数据搬过来。',
+  },
+  {
+    term: 'PCIe 总线',
+    zh: 'CPU 与 GPU 之间的通信通道',
+    cat: '推理与缓存',
+    chId: 'ch7',
+    chLabel: '第 7 章',
+    desc: '只在启动加载模型时传输几 GB 的权重文件（仅 1 次）；进入推理循环后每次只传几个字节的 Token ID 与控制指令，不是逐词解码的瓶颈。',
+  },
 ];
 
 const CATEGORIES = ['全部', '基础', 'Transformer', '推理与缓存', '训练与应用'];

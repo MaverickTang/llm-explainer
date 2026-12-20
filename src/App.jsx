@@ -3,6 +3,7 @@ import {
   Binary,
   BookMarked,
   CheckCircle2,
+  Cpu,
   Database,
   Grid3X3,
   Layers,
@@ -16,6 +17,7 @@ import AttentionStage from './components/stages/AttentionStage.jsx';
 import TransformerBlockStage from './components/stages/TransformerBlockStage.jsx';
 import KvCacheStage from './components/stages/KvCacheStage.jsx';
 import LifecycleStage from './components/stages/LifecycleStage.jsx';
+import SystemHardwareStage from './components/stages/SystemHardwareStage.jsx';
 import { GlobalPipelineMap } from './components/PipelineMap.jsx';
 import ChapterQuiz from './components/ChapterQuiz.jsx';
 import GlossaryModal from './components/GlossaryModal.jsx';
@@ -131,9 +133,10 @@ const CHAPTERS = [
   },
   {
     id: 'ch6',
-    code: '06 / ALIGNMENT',
+    code: '06 / ALIGNMENT · AI AGENT',
     num: '第 6 章',
     title: '从“会接龙”到“好用的 AI 助手”',
+    subtitle: 'AI Agent',
     short: '对齐、幻觉与推理',
     icon: MessageSquareHeart,
     lead: '为什么刚预训练完的模型不会好好聊天？搞懂预训练、SFT 与 RLHF 三阶段养成，看清“上下文窗口”“幻觉”“RAG”，以及现代模型的思维链（CoT）与 Agent 工具调用。',
@@ -148,6 +151,28 @@ const CHAPTERS = [
       ],
       answerIndex: 1,
       explanation: 'Transformer 单次前向深度固定；通过 CoT 吐出中间步骤，模型把难问题拆解成多步接龙，每一步都能在上下文里引用上一步的结果。',
+    },
+  },
+  {
+    id: 'ch7',
+    code: '07 / SYSTEM & HARDWARE · AI INFRA',
+    num: '第 7 章',
+    title: '大模型在计算机硬件里是怎么跑起来的？',
+    subtitle: 'AI Infra',
+    short: '硬件与数据搬运',
+    icon: Cpu,
+    lead: '看懂 SSD 硬盘、CPU 内存、PCIe 总线、GPU 显存（HBM）和芯片内部计算核心（SRAM / Tensor Core）的完整分工，并把上方的 LLM 总流程图和下方的硬件搬运图 1:1 同步走一遍，彻底明白为什么“搬运比计算慢五十多倍”。',
+    analogy: '就像把 9 GB 大书放在十楼大仓库（显存 HBM），而做乘法的书桌在顶楼极小阁楼（SRAM / 计算核心）：每次只查 1 个词也要爬一趟楼梯搬整本书，翻书查词只要 10 秒，爬楼梯却要 12 分钟。',
+    Stage: SystemHardwareStage,
+    quiz: {
+      question: '模型已经启动加载完毕后，在 Decode 阶段每生成 1 个新词时，真正卡住速度的“搬运权重”是从哪里搬到哪里？',
+      options: [
+        '每次都从 SSD 硬盘重新读取并经 PCIe 传进显卡',
+        '从 GPU 显存（HBM / VRAM）经显存带宽公路搬到芯片内部缓存与计算核心（SRAM / Tensor Core）',
+        '只在 CPU 内部的不同寄存器之间搬运',
+      ],
+      answerIndex: 1,
+      explanation: '启动后模型权重已常驻 GPU 显存；每一步真正的瓶颈（Memory-Bound）是把几十 GB 权重与历史 KV Cache 从 HBM 经有限的显存带宽搬进片上计算核心。',
     },
   },
 ];
@@ -359,7 +384,7 @@ export default function App() {
             </div>
             <h1>大语言模型（LLM）是怎么工作的？</h1>
             <p className="hero-sub">
-              即使以前完全没接触过神经网络和 Transformer，也能顺着这 6 章可一步步播放的交互动画，彻底搞懂：神经网络权重是什么、文字如何变成矩阵、Self-Attention 怎么算、聊天时 Prefill 与 KV Cache 如何运转，以及 AI 助手是如何练成的。
+              即使以前完全没接触过神经网络和 Transformer，也能顺着这 7 章可一步步播放的交互动画，彻底搞懂：神经网络权重是什么、文字如何变成矩阵、Self-Attention 怎么算、聊天时 Prefill 与 KV Cache 如何运转、AI 助手如何练成，以及模型在真实计算机硬件里到底怎么搬运数据。
             </p>
             <GlobalPipelineMap activeChapterId={activeId} onSelectChapter={scrollTo} animateFlow />
           </header>
@@ -377,6 +402,9 @@ export default function App() {
                       <span>{ch.num}</span>
                     </div>
                     <h2>{ch.title}</h2>
+                    {ch.subtitle && (
+                      <div className="chapter-subtitle mono">{ch.subtitle}</div>
+                    )}
                   </div>
                   <button
                     type="button"
