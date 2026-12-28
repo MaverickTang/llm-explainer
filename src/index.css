@@ -170,6 +170,15 @@ code, .mono {
   color: var(--ink);
 }
 
+.site-nav .nav-atlas-link {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.site-nav .nav-atlas-link:hover {
+  color: var(--accent);
+}
+
 .site-nav .arrow {
   font-size: 0.78em;
   color: var(--ink-subtle);
@@ -1706,6 +1715,9 @@ code, .mono {
   .site-nav {
     gap: 12px;
     font-size: 0.8125rem;
+  }
+  .site-nav .nav-desktop-only {
+    display: none;
   }
   .mobile-nav {
     display: flex;

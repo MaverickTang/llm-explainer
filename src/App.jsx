@@ -248,17 +248,27 @@ export default function App() {
             <span className="brand-sep" aria-hidden="true">/</span>
             <span className="brand-sub mono">LLM EXPLAINER</span>
           </div>
-          <nav className="site-nav" aria-label="主站导航">
-            <a href="https://mavericreate.top/">
-              Home <span className="arrow" aria-hidden="true">↗</span>
+          <nav className="site-nav" aria-label="主站与系列导航">
+            <a href="https://mavericreate.top/ai/" className="nav-atlas-link">
+              AI 星图 <span className="arrow" aria-hidden="true">↗</span>
             </a>
-            <a href="https://www.mavericreate.top/Blogs" target="_blank" rel="noreferrer">
-              Blog <span className="arrow" aria-hidden="true">↗</span>
+            <a href="https://mavericreate.top/dl-foundations/" className="nav-desktop-only">
+              DL 地基 <span className="arrow" aria-hidden="true">↗</span>
+            </a>
+            <a href="https://mavericreate.top/vlm-explainer/" className="nav-desktop-only">
+              VLM 视觉 <span className="arrow" aria-hidden="true">↗</span>
+            </a>
+            <a href="https://mavericreate.top/ai-infra/" className="nav-desktop-only">
+              AI Infra <span className="arrow" aria-hidden="true">↗</span>
+            </a>
+            <a href="https://mavericreate.top/" className="nav-desktop-only">
+              Home <span className="arrow" aria-hidden="true">↗</span>
             </a>
             <a
               href="https://github.com/MaverickTang/llm-explainer"
               target="_blank"
               rel="noreferrer"
+              className="nav-desktop-only"
             >
               GitHub <span className="arrow" aria-hidden="true">↗</span>
             </a>
@@ -449,6 +459,10 @@ export default function App() {
             <div className="site-footer-inner">
               <span>Remus (Haotian) Tang · 大语言模型工作原理零基础交互指南</span>
               <div className="site-footer-links">
+                <a href="https://mavericreate.top/ai/">AI 星图</a>
+                <a href="https://mavericreate.top/dl-foundations/">DL 地基</a>
+                <a href="https://mavericreate.top/vlm-explainer/">VLM 视觉</a>
+                <a href="https://mavericreate.top/ai-infra/">AI Infra</a>
                 <a href="https://mavericreate.top/">Home</a>
                 <a href="https://www.mavericreate.top/Blogs" target="_blank" rel="noreferrer">
                   Blog
