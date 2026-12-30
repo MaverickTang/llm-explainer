@@ -1,17 +1,10 @@
 import { useEffect, useId, useState } from 'react';
 import StepControls from '../StepControls.jsx';
 import MathDeepDive from '../MathDeepDive.jsx';
+import { FormulaCard } from '../MathTex.jsx';
 
 const PROMPT = ['今天', '天气', '真', '好'];
 const GENERATED = ['，', '适合', '去', '郊游'];
-
-const RELAY_ITEMS = [
-  { s: 0, tag: 'Prefill', detail: '喂 4 词 → 吐“，”' },
-  { s: 1, tag: 'Decode 1', detail: '喂“，” → 吐“适合”' },
-  { s: 2, tag: 'Decode 2', detail: '喂“适合” → 吐“去”' },
-  { s: 3, tag: 'Decode 3', detail: '喂“去” → 吐“郊游”' },
-  { s: 4, tag: '结束停机', detail: '喂“。” → 吐 <EOS>' },
-];
 
 const EOS_CANDIDATES = [
   { tok: '<EOS>（序列结束符）', p: 94.2, isStop: true },
@@ -20,31 +13,90 @@ const EOS_CANDIDATES = [
   { tok: '而且', p: 0.9, isStop: false },
 ];
 
+const PREFILL_DECODE_ROWS = [
+  { dim: '输入形状', prefill: '整段提问 [N, d]（一次并行读完）', decode: '仅刚吐出的 1 行新词 [1, d]' },
+  { dim: 'KV Cache 操作', prefill: '计算并写入全部历史 K/V 槽位', decode: '读取全部历史槽位，末尾追加 1 槽' },
+  { dim: '主要速度瓶颈', prefill: 'Compute-Bound（拼 GPU 算力）', decode: 'Memory-Bound（拼显存带宽搬权重）' },
+  { dim: '用户体感', prefill: '提问后那“零点几秒的停顿”', decode: '回答开始后“一个字一个字往外蹦”' },
+];
+
+const STOP_CONDITION_ROWS = [
+  { kind: '软收尾：命中 <EOS>', trigger: '模型主动把结束符排到第 1 名', note: '训练时每段完整回答结尾都贴了 <EOS>' },
+  { kind: '硬刹车 A：max_tokens', trigger: '生成字数触达预设上限（如 4096）', note: '防止模型啰嗦或陷入复读死循环' },
+  { kind: '硬刹车 B：Stop / 窗口满', trigger: '命中 Stop Sequence 或撞满 KV 上限', note: '外部程序强制终止并收尾输出' },
+];
+
+const EOS_FAMILY_ROWS = [
+  { family: 'GPT 系列', token: '<|endoftext|>' },
+  { family: 'Llama 3 系列', token: '<|eot_id|>' },
+  { family: 'Qwen / DeepSeek 系列', token: '<|im_end|>' },
+];
+
+const DECODE_ATTN_TEX = String.raw`\begin{aligned}
+o_t &= \mathrm{softmax}\!\left(\frac{q_t K_{1:t}^\top}{\sqrt{d_k}}\right) V_{1:t}
+\end{aligned}`;
+const DECODE_ATTN_SYMBOLS = [
+  { sym: String.raw`q_t`, name: '新词的查询向量', desc: '仅针对刚刚送入的 1 行新词计算，形状 [1, d_k]。' },
+  { sym: String.raw`K_{1:t}`, name: '缓存里的全部 K', desc: '历史 1..t-1 槽直接从显存读取，只把新词 t 追加到末尾。' },
+  { sym: String.raw`V_{1:t}`, name: '缓存里的全部 V', desc: '同样复用历史槽位，避免推倒重算整段对话。' },
+  { sym: String.raw`o_t`, name: '本步注意力输出', desc: '依然只产 1 行 [1, d_k]，交给后面的残差与 FFN。' },
+];
+const DECODE_ATTN_OPS = [
+  { expr: String.raw`q_t K_{1:t}^\top`, desc: '只算 1 行乘 L 列（而不是 L 行乘 L 列），把每步新增计算量压到最低。' },
+  { expr: String.raw`\mathrm{softmax}(\cdot)\,V_{1:t}`, desc: '新词依然能按百分比回顾全部历史词，语义效果与不缓存完全一致！' },
+];
+
+const KV_VRAM_TEX = String.raw`\begin{aligned}
+\mathrm{VRAM}_{\text{KV}} &= 2 \cdot L \cdot H_{\text{kv}} \\
+&\quad \cdot d_h \cdot S \cdot b
+\end{aligned}`;
+const KV_VRAM_SYMBOLS = [
+  { sym: String.raw`2`, name: 'K 和 V 两份', desc: '每个 Token 在每一层都要同时存下 Key 与 Value 两个向量。' },
+  { sym: String.raw`L`, name: '网络总层数', desc: '本估算器按 L = 32 层（类似 8B 规模模型）计算。' },
+  { sym: String.raw`H_{\text{kv}}`, name: 'KV 头数', desc: '传统 MHA 为 32 头；现代 GQA 共享后仅 8 头（省 75%！）。' },
+  { sym: String.raw`d_h`, name: '单头维度', desc: '每个注意力头的向量宽度，本例 d_h = 128。' },
+  { sym: String.raw`S`, name: '上下文总长度', desc: '提问 + 已生成回答的总 Token 数（4K～128K）。' },
+  { sym: String.raw`b`, name: '每数占用字节', desc: 'FP16 / BF16 占 2 字节；INT8 量化后可压到 1 字节。' },
+];
+const KV_VRAM_OPS = [
+  { expr: String.raw`H_{\text{kv}}: 32 \to 8`, desc: '对比下方切换按钮：128K 长上下文时，GQA 直接把 KV 显存压成 MHA 的 1/4（省下几十 GB 显存！）。' },
+];
+
 const STEPS = [
   {
     short: 'Prefill 预填',
+    takeaway: '提问后那零点几秒停顿是 Prefill：模型一次性读完提问并把 K/V 写进显存笔记本（KV Cache）。',
     title: '1. Prefill（预填）阶段：一次性读完你的提问（4 个 Token），存好 KV Cache',
-    desc: '这就是聊天时提问后那“零点几秒的停顿”：模型一次性处理整段提示词，把它们的 K 和 V 存进显存笔记本（KV Cache），并吐出第 1 个字“，”。',
+    desc: '历史笔记一旦写好，后面生成几百个字都不再重算这 4 个词。',
+    guide: '先看当前拼接句子预览 → 再盯住下方流程图里 4 词并行写入 0～3 槽 KV Cache。',
   },
   {
     short: 'Decode 第 1 步',
+    takeaway: '开启 KV Cache 后，Decode 每轮只需送入上一步刚吐的 1 行新词，历史槽位直接复用。',
     title: '2. Decode（解码）第 1 步：把上一步吐的“，”接回输入（仅 1 行！）',
-    desc: '循环从这里开始！历史 4 个 Token 的 K/V 已躺在缓存里，不需要重算；本步只送入上一步刚吐出的“，”，追加槽位 4 后吐出“适合”。',
+    desc: '追加槽位 4 后吐出“适合”；可在主卡右上切换关闭缓存对比灾难现场。',
+    guide: '对比左下“1 行新输入”与右下“槽位 0～3 绿色复用 + 槽位 4 红色新写入”。',
   },
   {
     short: 'Decode 第 2 步',
+    takeaway: '缓存槽位只增不减：每吐 1 个新字，就复用前 t-1 槽并在末尾追加 1 槽。',
     title: '3. Decode（解码）第 2 步：把“适合”接回输入，KV Cache 长到 6 槽',
-    desc: '重复同一个循环：本步只送入“适合”（Q: [1, d]），扫描全部 6 个历史槽位，追加槽位 5 后吐出第 3 个生成词“去”。',
+    desc: '本步仅算新词 Q [1, d]，扫描全部 6 个历史槽位后吐出“去”。',
+    guide: '试着点「关闭 KV Cache」→ 看输入瞬间膨胀成 6 行全部重算。',
   },
   {
     short: 'Decode 第 3 步 · 卡带宽',
+    takeaway: 'Decode 慢不是算不动，而是每吐 1 个字都要把几十 GB 权重搬一遍却只算 1 行（显存带宽瓶颈）。',
     title: '4. Decode 第 3 步：理解聊天为什么“一个字一个字慢吞吞地蹦”',
-    desc: '把“去”送进去吐出“郊游”。每吐 1 个字，GPU 都要把几十 GB 的模型权重全部从显存搬一遍却只算 1 行！点上方关闭 KV Cache 可对比没有缓存的灾难。',
+    desc: 'KV Cache 省掉了重复算历史，但搬运权重仍是单步最大耗时墙（第 7 章拆透）。',
+    guide: '看完主图后直接滚动到下方 KV Cache 显存估算器，试切 128K + MHA vs GQA。',
   },
   {
     short: '何时停止 <EOS>',
+    takeaway: '词典里藏着隐形控制符 <EOS>：模型觉得话说完就把它排到第 1 名，外层程序立刻跳出循环。',
     title: '5. 模型怎么知道话已经说完了？—— 特殊的“隐形停止词” <EOS>',
-    desc: '词典里除了汉字和标点，还专门藏着一个“结束符号” <EOS>（End of Sequence）。一旦模型觉得回答已经完整，就会像接龙普通汉字一样把 <EOS> 排到第 1 名，外层程序看到它就立刻跳出 Decode 循环！',
+    desc: '外层程序同时备有 max_tokens 与窗口上限两把“硬刹车”，防止无限复读。',
+    guide: '看左侧 <EOS> 占比 94.2% → 再扫右侧 3 种停机条件对照表。',
   },
 ];
 
@@ -183,26 +235,6 @@ export default function KvCacheStage({ onStepVisited, onJumpChapter, globalExpan
 
   return (
     <div>
-      {!isEosStep && (
-        <div className="sub-toolbar">
-          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-muted)' }}>对照实验：</span>
-          <button
-            type="button"
-            className={`seg-btn ${useCache ? 'active' : ''}`}
-            onClick={() => setUseCache(true)}
-          >
-            开启 KV Cache（现代 LLM 标配）
-          </button>
-          <button
-            type="button"
-            className={`seg-btn ${!useCache ? 'active' : ''}`}
-            onClick={() => setUseCache(false)}
-          >
-            关闭 KV Cache（每步全部重算）
-          </button>
-        </div>
-      )}
-
       <StepControls
         steps={STEPS}
         stepIndex={step}
@@ -218,61 +250,22 @@ export default function KvCacheStage({ onStepVisited, onJumpChapter, globalExpan
         flowInputText="“今天天气真好”"
         flowOutputToken={isEosStep ? '<EOS>' : `“${outputToken}”`}
       >
-        {/* Top Interactive Decode Relay Timeline (visible across all 5 steps) */}
-        <div className="svg-diagram-box" style={{ marginBottom: 14 }}>
-          <div className="panel-title" style={{ marginBottom: 6 }}>
-            <span>接力时间轴：每轮吐出的新词，就是下一轮唯一的 1 行输入</span>
-            <span className="shape-badge kv">点击任意轮次跳转</span>
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-            {RELAY_ITEMS.map((item, idx) => {
-              const active = step === item.s;
-              const passed = step > item.s;
-              return (
-                <div key={item.tag} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                  {idx > 0 && <span style={{ color: 'var(--ink-subtle)', fontSize: 12 }}>→</span>}
-                  <button
-                    type="button"
-                    onClick={() => handleStep(item.s)}
-                    style={{
-                      padding: '5px 9px',
-                      borderRadius: 8,
-                      cursor: 'pointer',
-                      textAlign: 'left',
-                      border: active
-                        ? `2px solid ${item.s === 4 ? 'var(--hot-color)' : 'var(--q-color)'}`
-                        : passed
-                          ? '1px solid var(--kv-border)'
-                          : '1px solid var(--border)',
-                      background: active
-                        ? item.s === 4 ? 'var(--hot-bg)' : 'var(--q-bg)'
-                        : passed
-                          ? 'var(--kv-bg)'
-                          : 'var(--surface)',
-                    }}
-                  >
-                    <div style={{ fontSize: 11, fontWeight: 800, color: active ? (item.s === 4 ? 'var(--hot-color)' : 'var(--q-color)') : passed ? 'var(--kv-color)' : 'var(--ink-muted)' }}>
-                      {item.tag}
-                    </div>
-                    <div className="mono" style={{ fontSize: 10, color: 'var(--ink-subtle)', whiteSpace: 'nowrap' }}>
-                      {item.detail}
-                    </div>
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-
-          <div
-            style={{
-              padding: '7px 10px',
-              borderRadius: 8,
-              background: 'var(--surface-muted)',
-              border: '1px solid var(--border)',
-              fontSize: 13,
-            }}
-          >
-            <span style={{ color: 'var(--ink-subtle)', fontSize: 12 }}>当前拼接出的完整句子：</span>
+        {/* Slim 1-line live concatenated sentence preview (duplicate RELAY button bar removed) */}
+        <div
+          style={{
+            padding: '8px 12px',
+            marginBottom: 12,
+            background: 'var(--surface)',
+            border: '1px solid var(--border)',
+            fontSize: 13,
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: '4px 6px',
+          }}
+        >
+          <span style={{ color: 'var(--ink-subtle)', fontSize: 12 }}>当前拼接句子：</span>
+          <span>
             <strong>{PROMPT.join('')}</strong>
             {generatedSoFar.map((g, i) => (
               <span
@@ -290,40 +283,52 @@ export default function KvCacheStage({ onStepVisited, onJumpChapter, globalExpan
                 {g}
               </span>
             ))}
-            <span
-              style={{
-                display: 'inline-block',
-                marginLeft: 4,
-                padding: '0 6px',
-                borderRadius: 5,
-                fontSize: 12,
-                fontWeight: 800,
-                border: `1.5px dashed ${isEosStep ? 'var(--ok-color)' : 'var(--hot-color)'}`,
-                background: isEosStep ? 'var(--ok-bg)' : 'var(--hot-bg)',
-                color: isEosStep ? 'var(--ok-color)' : 'var(--hot-color)',
-              }}
-            >
-              {isEosStep ? '本步吐 <EOS>（循环结束！）' : `本步新吐：“${outputToken}”`}
-            </span>
-          </div>
+          </span>
+          <span
+            style={{
+              display: 'inline-block',
+              marginLeft: 4,
+              padding: '0 7px',
+              borderRadius: 4,
+              fontSize: 11.5,
+              fontWeight: 700,
+              border: `1px dashed ${isEosStep ? 'var(--ok-color)' : 'var(--hot-color)'}`,
+              background: isEosStep ? 'var(--ok-bg)' : 'var(--hot-bg)',
+              color: isEosStep ? 'var(--ok-color)' : 'var(--hot-color)',
+            }}
+          >
+            {isEosStep ? '本步吐 <EOS>（循环结束）' : `本步新吐：“${outputToken}”`}
+          </span>
         </div>
 
         {!isEosStep ? (
           <>
-            {/* Local Prefill vs Decode SVG Diagram */}
-            <div className="svg-diagram-box" style={{ marginBottom: 14 }}>
-              <div className="panel-title" style={{ marginBottom: 6 }}>
+            {/* Local Prefill vs Decode SVG Diagram with KV Cache toggle tucked inside header */}
+            <div className="svg-diagram-box" style={{ marginBottom: 12 }}>
+              <div className="panel-title" style={{ marginBottom: 8 }}>
                 <span>
-                  局部流程图：
                   {step === 0
-                    ? 'Prefill 并行预填（一次读完 4 个提问词并写入 KV Cache）'
+                    ? 'Prefill 并行预填（一次读完 4 词并写入 KV Cache）'
                     : useCache
-                      ? `Decode 复用模式（仅送入 1 行新词 Q[1,d] 扫描 ${cacheSlots.length} 个 KV 槽）`
-                      : `无缓存灾难模式（每吐 1 个字，都要把全部 ${cacheSlots.length} 行重算一遍！）`}
+                      ? `Decode 复用模式（仅送 1 行新词扫描 ${cacheSlots.length} 槽）`
+                      : `无缓存灾难模式（每吐 1 字重算全部 ${cacheSlots.length} 行）`}
                 </span>
-                <span className={`shape-badge ${step === 0 ? 'q' : useCache ? 'kv' : 'hot'}`}>
-                  {step === 0 ? 'Prefill 并行期' : useCache ? 'Decode O(1) 增量' : '无缓存 O(N²) 爆炸'}
-                </span>
+                <div className="sub-toolbar" style={{ marginBottom: 0 }}>
+                  <button
+                    type="button"
+                    className={`seg-btn ${useCache ? 'active' : ''}`}
+                    onClick={() => setUseCache(true)}
+                  >
+                    开启 KV Cache
+                  </button>
+                  <button
+                    type="button"
+                    className={`seg-btn ${!useCache ? 'active' : ''}`}
+                    onClick={() => setUseCache(false)}
+                  >
+                    关闭缓存（全重算）
+                  </button>
+                </div>
               </div>
               <div className="global-pipeline-scroll">
                 <svg viewBox="0 0 740 124" className="local-svg-wide" style={{ width: '100%', height: 'auto', display: 'block' }}>
@@ -563,28 +568,83 @@ export default function KvCacheStage({ onStepVisited, onJumpChapter, globalExpan
               </div>
             </div>
 
-            {/* Interactive KV Cache VRAM Estimator + Matrix Proof */}
-            <MathDeepDive title="展开底层矩阵证明 + 交互式 KV Cache 显存估算器" badge="显存与 GQA 联动">
-              <div className="formula-box" style={{ marginTop: 0 }}>
-                为什么 Decode 只需要算新词的 1 行？因为历史 K/V 没有变，只需用新词的 Q 去扫描整本缓存：
-                <br />
-                Q_new [1, d] × K_cacheᵀ [d, L] = Scores [1, L] → Softmax → [1, L] × V_cache [L, d] = Output [1, d]
+            {/* Prefill vs Decode Comparison Table */}
+            <div className="panel-card" style={{ marginTop: 12 }}>
+              <div className="panel-title">
+                <span>Prefill vs Decode 一眼对照表</span>
+                <span className="shape-badge q">{step === 0 ? '当前：Prefill' : '当前：Decode'}</span>
               </div>
+              <div className="data-table-wrap" style={{ marginTop: 0 }}>
+                <table className="data-table cols-3" aria-label="Prefill vs Decode 对照表">
+                  <thead>
+                    <tr>
+                      <th style={{ width: '20%' }}>对比维度</th>
+                      <th style={{ width: '40%' }}>Prefill（预填期）</th>
+                      <th style={{ width: '40%' }}>Decode（逐字解码期）</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {PREFILL_DECODE_ROWS.map((r) => (
+                      <tr key={r.dim}>
+                        <td><strong>{r.dim}</strong></td>
+                        <td>{r.prefill}</td>
+                        <td>{r.decode}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="explain-grid">
+              <div className="explain-card tone-kv">
+                <h4 className="explain-card-title">KV Cache 为什么能直接复用，不会影响最终答案？</h4>
+                <div className="explain-card-body">
+                  <p>
+                    回顾第 3 章的<strong>因果掩码</strong>：前面已经出现的词永远看不见后面新生成的词。所以“今天”“天气”在算完之后，它们的 K 和 V 向量无论后面再接多少个字都<strong>绝对不会改变</strong>，存进显存反复查表就能算出分毫不差的数学结果。
+                  </p>
+                </div>
+              </div>
+              <div className="explain-card tone-hot">
+                <h4 className="explain-card-title">既然省了计算，为什么对话越长还是越容易爆显存？</h4>
+                <div className="explain-card-body">
+                  <p>
+                    天下没有免费的午餐：KV Cache 本质上是<strong>用显存空间换计算时间</strong>。对话拉长到 32K～128K 时，缓存笔记本会迅速膨胀到几 GB 甚至几十 GB——这就是下面估算器里 GQA 如此关键的原因。
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Interactive KV Cache VRAM Estimator + KaTeX Proof */}
+            <MathDeepDive title="Decode 增量公式全解 + 交互式 KV Cache 显存估算器" badge="公式 + 显存" defaultOpen>
+              <FormulaCard
+                title="① 增量 Decode 注意力方程"
+                tex={DECODE_ATTN_TEX}
+                tone="kv"
+                caption="只需算新词 1 行查询 q_t，去扫描显存里缓存的历史 K/V。"
+                symbols={DECODE_ATTN_SYMBOLS}
+                ops={DECODE_ATTN_OPS}
+              />
 
               <div
                 style={{
-                  marginTop: 10,
+                  marginTop: 12,
                   padding: 12,
-                  borderRadius: 10,
                   background: 'var(--kv-bg)',
                   border: '1px solid var(--kv-border)',
                 }}
               >
-                <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--kv-color)', marginBottom: 8 }}>
-                  小实验：聊得越长显存越爆——看看第 3 章学的 GQA 怎么救场（以 32 层、FP16 模型为例）
+                <div className="panel-title" style={{ marginBottom: 6 }}>
+                  <span style={{ color: 'var(--kv-color)' }}>② KV Cache 显存估算器（4K–128K × MHA vs GQA）</span>
+                  <span className={`shape-badge ${vramGB > 16 ? 'hot' : 'kv'}`}>
+                    当前 {vramGB.toFixed(2)} GB
+                  </span>
                 </div>
+                <p style={{ margin: '0 0 8px', fontSize: 12, color: 'var(--ink-muted)' }}>
+                  读表指引：试切 <strong>128K Token</strong>，对比传统 MHA 与现代 GQA 如何把显存压成原来的 1/4。
+                </p>
                 <div className="sub-toolbar" style={{ marginBottom: 8 }}>
-                  <span style={{ fontSize: 12, fontWeight: 600 }}>对话上下文长度：</span>
+                  <span style={{ fontSize: 12, fontWeight: 600 }}>上下文长度：</span>
                   {[4096, 16384, 32768, 65536, 131072].map((len) => (
                     <button
                       key={len}
@@ -592,34 +652,35 @@ export default function KvCacheStage({ onStepVisited, onJumpChapter, globalExpan
                       className={`seg-btn ${ctxLen === len ? 'active' : ''}`}
                       onClick={() => setCtxLen(len)}
                     >
-                      {len / 1024}K Token
+                      {len / 1024}K
                     </button>
                   ))}
                 </div>
                 <div className="sub-toolbar" style={{ marginBottom: 8 }}>
-                  <span style={{ fontSize: 12, fontWeight: 600 }}>注意力缓存架构：</span>
+                  <span style={{ fontSize: 12, fontWeight: 600 }}>缓存架构：</span>
                   <button
                     type="button"
                     className={`seg-btn ${kvMode === 'mha' ? 'active' : ''}`}
                     onClick={() => setKvMode('mha')}
                   >
-                    传统 MHA（32 组 KV 头）
+                    传统 MHA（32 头 KV）
                   </button>
                   <button
                     type="button"
                     className={`seg-btn ${kvMode === 'gqa' ? 'active' : ''}`}
                     onClick={() => setKvMode('gqa')}
                   >
-                    现代 GQA（8 组 KV 头 · 省 75%）
+                    现代 GQA（8 头 KV · 省 75%）
                   </button>
                 </div>
-                <div className="formula-box" style={{ marginBottom: 0, background: '#0f0f11' }}>
-                  显存公式 = 2(K和V) × 32层 × {kvHeads}头 × 128维 × {ctxLen.toLocaleString()}长度 × 2字节(FP16) ={' '}
-                  <strong style={{ color: vramGB > 16 ? 'var(--hot-color)' : 'var(--kv-color)' }}>
-                    {vramGB.toFixed(2)} GB
-                  </strong>
-                  {vramGB > 16 && '（单张 16GB/24GB 显卡光缓存就已经吃紧！）'}
-                </div>
+
+                <FormulaCard
+                  tex={KV_VRAM_TEX}
+                  tone={vramGB > 16 ? 'hot' : 'kv'}
+                  symbols={KV_VRAM_SYMBOLS}
+                  ops={KV_VRAM_OPS}
+                  liveText={`当前代入：2 × 32 × ${kvHeads} × 128 × ${ctxLen.toLocaleString()} × 2 字节 = ${vramGB.toFixed(2)} GB${vramGB > 16 ? '（单卡 16/24GB 已吃紧！）' : ''}`}
+                />
               </div>
             </MathDeepDive>
           </>
@@ -694,38 +755,72 @@ export default function KvCacheStage({ onStepVisited, onJumpChapter, globalExpan
 
               <div className="panel-card">
                 <div className="panel-title">
-                  <span>大模型停下来的 3 种机制</span>
+                  <span>3 种停机条件对照表</span>
                   <span className="shape-badge kv">软收尾 + 双硬刹车</span>
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 9, fontSize: 13, color: 'var(--ink-muted)' }}>
-                  <div style={{ padding: 10, borderRadius: 9, background: 'var(--ok-bg)', border: '1px solid var(--ok-border)' }}>
-                    <strong style={{ color: 'var(--ok-color)' }}>1. 自然收尾：&lt;EOS&gt; 停止词（最常见）</strong>
-                    <div style={{ marginTop: 3 }}>
-                      训练时每一段完整回答的结尾都被贴上了 <code className="mono">&lt;EOS&gt;</code>，模型把“说完话就接一个 &lt;EOS&gt;”当成普通文字接龙学会了。
-                    </div>
-                  </div>
-                  <div style={{ padding: 10, borderRadius: 9, background: 'var(--v-bg)', border: '1px solid var(--v-border)' }}>
-                    <strong style={{ color: 'var(--v-color)' }}>2. 硬刹车 A：max_tokens（最大输出上限）</strong>
-                    <div style={{ marginTop: 3 }}>
-                      防止模型啰嗦或陷入复读死循环；生成字数一旦达到预设上限（比如 4096 字），外层程序强制喊停。
-                    </div>
-                  </div>
-                  <div style={{ padding: 10, borderRadius: 9, background: 'var(--hot-bg)', border: '1px solid var(--hot-border)' }}>
-                    <strong style={{ color: 'var(--hot-color)' }}>3. 硬刹车 B：Context Window（窗口塞满）</strong>
-                    <div style={{ marginTop: 3 }}>
-                      当「提问 + 回答」总长度撞上显存 KV Cache 的上限时，模型也必须强制终止。
-                    </div>
-                  </div>
+                <div className="data-table-wrap is-compact-nohint" style={{ marginTop: 0 }}>
+                  <table className="data-table is-compact" aria-label="3 种停机条件对照表">
+                    <thead>
+                      <tr>
+                        <th style={{ width: '32%' }}>停机条件</th>
+                        <th>触发方式</th>
+                        <th style={{ width: '30%' }}>作用</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {STOP_CONDITION_ROWS.map((r) => (
+                        <tr key={r.kind}>
+                          <td><strong>{r.kind}</strong></td>
+                          <td>{r.trigger}</td>
+                          <td>{r.note}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             </div>
 
-            <MathDeepDive title="真实大模型里的 <EOS> 长什么样？" badge="词表控制符">
+            <div className="explain-grid">
+              <div className="explain-card tone-kv">
+                <h4 className="explain-card-title">模型自己知道“要停了”吗？</h4>
+                <div className="explain-card-body">
+                  <p>
+                    严格说，它没有人类意义上的“讲完感”，只是在训练阶段读过无数份结尾都贴着 <code>&lt;EOS&gt;</code> 的示范回答。于是当语境完整到适合收尾时，<code>&lt;EOS&gt;</code> 顺理成章拿到最高分。
+                  </p>
+                </div>
+              </div>
+              <div className="explain-card tone-v">
+                <h4 className="explain-card-title">为什么有时候回答写到一半突然断掉了？</h4>
+                <div className="explain-card-body">
+                  <p>
+                    通常不是模型不想写，而是撞上了右侧的<strong>硬刹车</strong>：要么达到接口设置的 <code>max_tokens</code> 输出上限，要么「提问 + 回答」总长度撞满了显存 KV Cache 的上下文窗口。
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <MathDeepDive title="真实大模型里的 <EOS> 控制符对照表" badge="词表控制符" defaultOpen>
               <p style={{ marginTop: 0 }}>
-                不同模型家族给这个“隐形句号”起了不同名字，但原理一模一样——都是词表里的一个普通整数 ID，不代表任何可见文字：
+                不同模型家族给这个“隐形句号”起了不同名字，本质都是词表里的一个普通整数 ID，不显示给用户：
               </p>
-              <div className="formula-box" style={{ marginBottom: 0 }}>
-                GPT 系列：&lt;|endoftext|&gt; ｜ Llama 3：&lt;|eot_id|&gt; ｜ Qwen / DeepSeek：&lt;|im_end|&gt;
+              <div className="data-table-wrap is-compact-nohint" style={{ marginTop: 6 }}>
+                <table className="data-table is-compact mono" aria-label="各模型家族 EOS 词元">
+                  <thead>
+                    <tr>
+                      <th style={{ width: '42%' }}>模型家族</th>
+                      <th>常用结束词元（EOS）</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {EOS_FAMILY_ROWS.map((r) => (
+                      <tr key={r.family}>
+                        <td><strong>{r.family}</strong></td>
+                        <td>{r.token}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </MathDeepDive>
           </div>

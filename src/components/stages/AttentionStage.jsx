@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import StepControls from '../StepControls.jsx';
 import MathDeepDive from '../MathDeepDive.jsx';
+import { FormulaCard } from '../MathTex.jsx';
 
 const TOKENS = ['我', '爱', '深度', '学习'];
 const DIM_LABELS = ['人称', '动作', '语义'];
@@ -35,34 +36,138 @@ const WV_MAT = [
 const STEPS = [
   {
     short: '投影 Q/K/V',
+    takeaway: 'Q/K/V 不是永久权重，而是每句话临时算出来的 3 个角色分工；永久存着的是 W_Q / W_K / W_V。',
     title: '1. 把输入 X [4, 3] 分别乘以权重矩阵，变成 Q、K、V 三个角色',
-    desc: '就像去图书馆查资料：Query (Q) 是“我要找什么”，Key (K) 是“每本书的索引标签”，Value (V) 是“书里的实际内容”。三者形状都是 [4 个词, 3 维特征]。',
+    desc: '就像查图书馆：Query 是搜索词，Key 是书脊标签，Value 是书里的内容。',
+    guide: '先扫 3 行速查表分清临时态 vs 永久权重 → 再点左侧 X 任意词行，看下方 Q/K/V 三块同步高亮。',
   },
   {
     short: '点积 Q·Kᵀ',
+    takeaway: '把 K 转置成列向量后做 Q × Kᵀ，一次矩阵乘法同时算出 4×4 = 16 对词间相似度。',
     title: '2. 算关联度：为什么是 Q × Kᵀ（转置后相乘）？',
-    desc: '把 K [4, 3] 转置成 Kᵀ [3, 4] 后，每个词从“1 行”翻面成“1 列”。做矩阵乘法 [4, 3] × [3, 4] = [4, 4]，恰好把每个词的 Q 和所有词的 K 一一做点积，得到 4×4 关联度总表！',
+    desc: '上半部分看矩阵维度为什么必须转置；下半部分用夹角 θ 验证点积为何等于相似度。',
+    guide: '先在 Part A 点选 4×4 格子或切转置前后对比 → 再在 Part B 拖夹角滑块看点积正/零/负。',
   },
   {
     short: '缩放 ÷√d',
+    takeaway: '高维点积标准差会膨胀 √d 倍；除以 √d 把波动拉回 1，避免 Softmax 极端死盯 1 个词。',
     title: '3. 为什么要除以 √d（这里 √3 ≈ 1.73）？',
-    desc: '特征维度 d 越大，点积累加项越多、数值越容易暴涨，直接送进 Softmax 会把注意力逼成“99.9% 死盯 1 个词”。除以 √d 能把数值拉回温和区间！',
+    desc: '维度越大累加项越多，不缩放会让 eˣ 把最高分逼成 99.9% 并锁死梯度。',
+    guide: '点击右侧 d = 3 / 16 / 64 / 128 → 对比红框（不缩放）与绿框（缩放后）的分布极化差距。',
   },
   {
     short: '因果掩码',
+    takeaway: '把右上角未来词盖成 -∞，经过指数 e⁻∞ = 0 彻底清零，保证每个词只能看左边不能偷看未来。',
     title: '4. 盖上因果掩码（Causal Mask）：不准提前偷看后面的词！',
-    desc: '无论训练还是预测，GPU 都会把 4 个词一次性并行送入，每一行对应一个先后时间点 t=0..3；把右上角未来词盖成 -∞，训练时防抄答案，推理时保规律一致并让 KV Cache 生效。',
+    desc: '训练时防抄答案；推理时保规则一致并让历史 KV Cache 可以永久复用。',
+    guide: '切换训练 / 推理场景 → 盯住 4×4 矩阵主对角线、左下三角与右上三角（-∞）。',
   },
   {
     short: 'Softmax 归一',
+    takeaway: '对每一行做 Softmax，把打分转成百分比权重——每一行横向加起来刚好等于 100%。',
     title: '5. 对每一行做 Softmax：把打分变成相加为 100% 的注意力比重',
-    desc: '-∞ 经过指数函数 eˣ 自动变成 0%，剩下的历史词权重相加正好 100%——关联越强的词分到的注意力越多。',
+    desc: '-∞ 自动变成 0%，剩余历史词按关联强弱分摊整整 100% 的注意力。',
+    guide: '点击左侧 4×4 热力表任意格子 → 看右侧该词的权重占本行百分比与下方逐项手算。',
   },
   {
     short: '加权融合 V',
+    takeaway: '每个词把看到的所有 V 按注意力百分比揉在一起，升级成理解了上下文的新向量表达。',
     title: '6. 按比重融合内容：Output [4, 3] = Weights [4, 4] × V [4, 3]',
-    desc: '每个词把之前看到的 Value 按注意力百分比加权混合（比如“学习”重点吸收“深度”），变成理解了上下文的全新 3 维表达！',
+    desc: '最后一行再往上送到残差与 FFN；章末顺便收束多头 MHA 与分组 GQA。',
+    guide: '盯住高亮词那一行：它把前面所有词的 V，按左边注意力百分比加权揉成新的自己。',
   },
+];
+
+const QKV_TEX = String.raw`\begin{aligned}
+Q &= X W_Q,\quad K = X W_K \\
+V &= X W_V
+\end{aligned}`;
+const QKV_SYMBOLS = [
+  { sym: String.raw`X`, name: '输入矩阵', desc: '形状 [N, d]（本例 4 词 × 3 维），每行是一个词向量。' },
+  { sym: String.raw`W_Q, W_K, W_V`, name: '三套永久权重', desc: '训练期学好并存进模型文件里的矩阵，所有句子共用。' },
+  { sym: String.raw`Q, K, V`, name: '临时三角色', desc: '每换一句话都会重新算一遍，不会存进模型权重里。' },
+];
+const QKV_OPS = [
+  { expr: String.raw`X W_Q`, desc: '线性投影：把同一份输入词向量旋拧出“我去查别人时该问什么特征”的侧面。' },
+  { expr: String.raw`X W_K,\; X W_V`, desc: '同理拆出“别人检索我的标签 K”与“被选中后交付的内容 V”。' },
+];
+
+const DOT_TEX = String.raw`\begin{aligned}
+S &= Q K^\top \in \mathbb{R}^{N \times N} \\
+q \cdot k &= \sum_{r=1}^{d} q_r k_r = \|q\|\|k\|\cos\theta
+\end{aligned}`;
+const DOT_SYMBOLS = [
+  { sym: String.raw`K^\top`, name: '转置后的 K', desc: '把 [N, d] 翻面成 [d, N]，每个词从 1 行变成 1 列。' },
+  { sym: String.raw`S`, name: '关联度总表', desc: '形状 [N, N]，第 i 行第 j 列表示词 i 对词 j 的原始好感分。' },
+  { sym: String.raw`\theta`, name: '两向量夹角', desc: '0° 同向最相似，90° 垂直无关，180° 反向排斥。' },
+];
+const DOT_OPS = [
+  { expr: String.raw`Q K^\top`, desc: '矩阵对齐：[4, 3] × [3, 4] 消掉中间维 3，一次并行算完 16 对点积。' },
+  { expr: String.raw`\|q\|\|k\|\cos\theta`, desc: '几何含义：同向 cosθ = +1 得高分，垂直 cosθ = 0 得 0 分，反向得负分。' },
+];
+
+const SCALE_TEX = String.raw`\begin{aligned}
+\mathrm{Var}(q \cdot k) &= d_k \\
+s_{ij} &= \frac{q_i \cdot k_j}{\sqrt{d_k}}
+\end{aligned}`;
+const SCALE_SYMBOLS = [
+  { sym: String.raw`d_k`, name: '单头特征维度', desc: '本例演示 d_k = 3，真实大模型常为 64 或 128。' },
+  { sym: String.raw`\mathrm{Var}(\cdot)`, name: '方差', desc: '衡量数字上下波动的剧烈程度，标准差 = √方差。' },
+  { sym: String.raw`s_{ij}`, name: '缩放后打分', desc: '送进因果掩码与 Softmax 之前的温和关联分。' },
+];
+const SCALE_OPS = [
+  { expr: String.raw`d_k \to \sqrt{d_k}`, desc: 'd 个独立项相加，方差变 d 倍、标准差变 √d 倍，所以除以 √d 刚好把标准差拉回 1。' },
+];
+
+const MASK_TEX = String.raw`M_{ij} = \begin{cases}
+0 & j \le i \\
+-\infty & j > i
+\end{cases}`;
+const MASK_SYMBOLS = [
+  { sym: String.raw`i`, name: '当前词行号', desc: '代表时间点 t = i，只允许看已经出现的词。' },
+  { sym: String.raw`j`, name: '被看词列号', desc: 'j ≤ i 是自己和历史词，j > i 是还没出现的未来词。' },
+  { sym: String.raw`M_{ij}`, name: '因果遮罩值', desc: '直接加到缩放分数矩阵 s_ij 上。' },
+];
+const MASK_OPS = [
+  { expr: String.raw`s_{ij} + (-\infty)`, desc: '未来位置变成 -∞；随后经过指数函数 e⁻∞ = 0，权重严格归零（设 0 的话 e⁰=1 会漏看未来）。' },
+];
+
+const SOFTMAX_ATTN_TEX = String.raw`\begin{aligned}
+\alpha_{ij} &= \frac{e^{s_{ij}}}{\sum_{t=1}^{N} e^{s_{it}}}
+\end{aligned}`;
+const SOFTMAX_ATTN_SYMBOLS = [
+  { sym: String.raw`s_{ij}`, name: '掩码后打分', desc: '历史词是温和实数，未来词是 -∞。' },
+  { sym: String.raw`e^{s_{ij}}`, name: '自然指数值', desc: '把所有得分转为非负数，且 -∞ 变为 0。' },
+  { sym: String.raw`\alpha_{ij}`, name: '注意力百分比', desc: '词 i 分给词 j 的比重，每行横向加总恒等于 100%。' },
+];
+const SOFTMAX_ATTN_OPS = [
+  { expr: String.raw`\sum_{t=1}^{N} e^{s_{it}}`, desc: '把同一行所有可见词的指数加总作分母，归一化后就能直接当百分比配方用。' },
+];
+
+const ATTN_OUT_TEX = String.raw`\begin{aligned}
+\mathrm{Attn}(Q,K,V) &= \mathrm{softmax}\!\left(\frac{QK^\top + M}{\sqrt{d_k}}\right)V \\
+o_i &= \sum_{j \le i} \alpha_{ij}\,v_j
+\end{aligned}`;
+const ATTN_OUT_SYMBOLS = [
+  { sym: String.raw`\alpha_{ij}`, name: '注意力权重', desc: '上一小节算出的行内百分比（∑ α_ij = 1）。' },
+  { sym: String.raw`v_j`, name: '词 j 的内容向量', desc: '来自 V 矩阵第 j 行，装着该词可被吸收的语义信息。' },
+  { sym: String.raw`o_i`, name: '更新后的词 i 向量', desc: '融合上文语境后的全新表达，准备送入残差和 FFN。' },
+];
+const ATTN_OUT_OPS = [
+  { expr: String.raw`\sum_{j \le i} \alpha_{ij} v_j`, desc: '按百分比混合：权重越高就吸收越多该词的 V，权重 0% 的未来词完全不掺入。' },
+];
+
+const QKV_ROLE_ROWS = [
+  { role: 'Q（Query 查询）', temp: '临时产物（每句重算）', weight: 'W_Q（永久权重）', job: '我此刻想找什么线索？' },
+  { role: 'K（Key 索引键）', temp: '临时产物（可存 KV Cache）', weight: 'W_K（永久权重）', job: '我能被别人按什么关键词查到？' },
+  { role: 'V（Value 内容）', temp: '临时产物（可存 KV Cache）', weight: 'W_V（永久权重）', job: '被选中后我贡献出什么实际语义？' },
+];
+
+const MHA_GQA_ROWS = [
+  { dim: 'Q 头 vs KV 头', mha: '4 Q 配 4 组独立 KV', gqa: '4 Q 共享 1 组 KV（主流 4:1～8:1）' },
+  { dim: 'KV Cache 显存', mha: '占用大（基准 100%）', gqa: '直接压缩至 1/4（省 75%！）' },
+  { dim: '长文本吞吐', mha: '显存易爆、并发低', gqa: '显存更宽裕、解码搬运更快' },
+  { dim: '代表模型', mha: 'GPT-2 / 早期 Llama-7B', gqa: 'Llama 3 / Qwen / DeepSeek' },
 ];
 
 const PIPELINE_NOTES = [
@@ -179,15 +284,6 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
   const rowDirectExps = rowScaledMasked.map((val) => (Number.isFinite(val) ? Math.exp(val) : 0));
   const rowDirectExpSum = rowDirectExps.reduce((a, b) => a + b, 0);
 
-  const subStages = [
-    { id: 0, label: '① 投影 Q/K/V', sub: '[4,3]' },
-    { id: 1, label: '② 点积 Q·Kᵀ', sub: '[4,4]' },
-    { id: 2, label: '③ 缩放 ÷√3', sub: '稳方差' },
-    { id: 3, label: '④ Mask -∞', sub: '遮未来' },
-    { id: 4, label: '⑤ Softmax', sub: '归一100%' },
-    { id: 5, label: '⑥ ×V 输出', sub: '[4,3]' },
-  ];
-
   return (
     <div>
       <StepControls
@@ -200,27 +296,6 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
         onJumpChapter={onJumpChapter}
         globalExpanded={globalExpanded}
       >
-        {/* Local Self-Attention Micro-Flowchart */}
-        <div className="sub-pipeline-bar" role="tablist" aria-label="Self-Attention 内部六步流水线">
-          <span className="sub-pipeline-tag">Self-Attention 内部流水线：X [4,3]</span>
-          <div className="sub-pipeline-nodes">
-            {subStages.map((st, idx) => (
-              <div key={st.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                {idx > 0 && <span style={{ color: 'var(--ink-subtle)', fontSize: 12 }}>→</span>}
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={step === st.id}
-                  onClick={() => handleStep(st.id)}
-                  className={`sub-pipe-btn ${step === st.id ? 'active' : step > st.id ? 'passed' : ''}`}
-                >
-                  <span>{st.label}</span>
-                  <span className="mono" style={{ fontSize: 10, opacity: 0.85 }}>{st.sub}</span>
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
 
         {/* STEP 0: Projection X -> Q, K, V */}
         {step === 0 && (
@@ -277,89 +352,135 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
               </div>
             </div>
 
-            <div className="grid-2" style={{ alignItems: 'start' }}>
-              <div className="panel-card">
-                <div className="panel-title">
-                  <span>输入矩阵 X [4, 3]（点击选词）</span>
-                  <span className="shape-badge">[{DIM_LABELS.join(' · ')}]</span>
-                </div>
-                <div className="matrix-grid">
-                  {X_MAT.map((row, i) => (
-                    <button
-                      key={TOKENS[i]}
-                      type="button"
-                      onClick={() => setCell((c) => ({ ...c, i }))}
-                      className={`matrix-row ${cell.i === i ? 'q-row active' : ''}`}
-                      style={{ cursor: 'pointer', textAlign: 'left' }}
-                    >
-                      <span className="row-label">{TOKENS[i]}</span>
-                      <div className="vec-cells">
-                        {row.map((v, d) => (
-                          <span key={d} className="vec-cell">
-                            {v.toFixed(1)}
-                          </span>
-                        ))}
-                      </div>
-                    </button>
-                  ))}
-                </div>
+            <div className="panel-card" style={{ marginBottom: 12 }}>
+              <div className="panel-title">
+                <span>Q / K / V 职责速查表（先分清临时产物 vs 永久权重）</span>
+                <span className="shape-badge q">零基础必分清</span>
               </div>
+              <div className="data-table-wrap" style={{ marginTop: 0 }}>
+                <table className="data-table cols-4" aria-label="Q K V 职责与临时态 vs 永久权重对照表">
+                  <thead>
+                    <tr>
+                      <th style={{ width: '22%' }}>角色</th>
+                      <th>核心职责</th>
+                      <th style={{ width: '26%' }}>性质（临时态）</th>
+                      <th style={{ width: '20%' }}>生成它的永久权重</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {QKV_ROLE_ROWS.map((r) => (
+                      <tr key={r.role}>
+                        <td><strong>{r.role}</strong></td>
+                        <td>{r.job}</td>
+                        <td>{r.temp}</td>
+                        <td className="mono">{r.weight}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {[
-                  { name: 'Query (Q)', mat: math.Q, cls: 'q' },
-                  { name: 'Key (K)', mat: math.K, cls: 'k' },
-                  { name: 'Value (V)', mat: math.V, cls: 'v' },
-                ].map((block) => (
-                  <div key={block.name} className="panel-card" style={{ padding: 10 }}>
-                    <div className="panel-title" style={{ marginBottom: 6 }}>
-                      <span style={{ color: `var(--${block.cls}-color)` }}>{block.name} [4, 3]</span>
-                      <span className="mono" style={{ fontSize: 11 }}>已高亮: “{TOKENS[cell.i]}”</span>
-                    </div>
-                    <div className="matrix-grid">
-                      {block.mat.map((row, i) => (
-                        <div
-                          key={i}
-                          onClick={() => setCell((c) => ({ ...c, i }))}
-                          className={`matrix-row ${cell.i === i ? 'active' : ''}`}
-                          style={{
-                            cursor: 'pointer',
-                            borderColor: cell.i === i ? `var(--${block.cls}-color)` : undefined,
-                            background: cell.i === i ? `var(--${block.cls}-bg)` : undefined,
-                          }}
-                        >
-                          <span className="row-label" style={{ minWidth: 44 }}>{TOKENS[i]}</span>
-                          <div className="vec-cells">
-                            {row.map((x, d) => (
-                              <span key={d} className={`vec-cell ${block.cls}`}>
-                                {x.toFixed(2)}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
+            <div className="panel-card" style={{ marginBottom: 12 }}>
+              <div className="panel-title">
+                <span>输入矩阵 X [4, 3]（点击选词，同步高亮下方 Q / K / V）</span>
+                <span className="shape-badge">[{DIM_LABELS.join(' · ')}]</span>
+              </div>
+              <div className="matrix-grid">
+                {X_MAT.map((row, i) => (
+                  <button
+                    key={TOKENS[i]}
+                    type="button"
+                    onClick={() => setCell((c) => ({ ...c, i }))}
+                    className={`matrix-row ${cell.i === i ? 'q-row active' : ''}`}
+                    style={{ cursor: 'pointer', textAlign: 'left' }}
+                  >
+                    <span className="row-label">{TOKENS[i]}</span>
+                    <div className="vec-cells">
+                      {row.map((v, d) => (
+                        <span key={d} className="vec-cell">
+                          {v.toFixed(1)}
+                        </span>
                       ))}
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
 
-            <MathDeepDive title={`展开 Q = X × W_Q 逐项计算（当前行：“${TOKENS[cell.i]}”）`} badge="[1,3] × [3,3]">
-              <p style={{ marginTop: 0 }}>
-                为什么不直接拿原始词向量 <code className="mono">X</code> 去算关联度，而要先乘以训练好的权重矩阵 <code className="mono">W_Q / W_K / W_V</code>？因为同一个词“我提问别人”和“我被别人检索”需要关注不同的特征侧面，线性投影让模型学会分工：
-              </p>
-              <div className="formula-box">
-                X[“{TOKENS[cell.i]}”] = [{X_MAT[cell.i].map((v) => v.toFixed(1)).join(', ')}]
-                <br />
-                W_Q [3, 3] = [ [{WQ_MAT[0].join(', ')}], [{WQ_MAT[1].join(', ')}], [{WQ_MAT[2].join(', ')}] ]
-                <br />
-                <br />
+            <div className="grid-3" style={{ alignItems: 'start' }}>
+              {[
+                { name: 'Query (Q)', mat: math.Q, cls: 'q' },
+                { name: 'Key (K)', mat: math.K, cls: 'k' },
+                { name: 'Value (V)', mat: math.V, cls: 'v' },
+              ].map((block) => (
+                <div key={block.name} className="panel-card" style={{ padding: 10 }}>
+                  <div className="panel-title" style={{ marginBottom: 6 }}>
+                    <span style={{ color: `var(--${block.cls}-color)` }}>{block.name} [4, 3]</span>
+                    <span className="mono" style={{ fontSize: 10.5 }}>“{TOKENS[cell.i]}”</span>
+                  </div>
+                  <div className="matrix-grid">
+                    {block.mat.map((row, i) => (
+                      <div
+                        key={i}
+                        onClick={() => setCell((c) => ({ ...c, i }))}
+                        className={`matrix-row ${cell.i === i ? 'active' : ''}`}
+                        style={{
+                          cursor: 'pointer',
+                          borderColor: cell.i === i ? `var(--${block.cls}-color)` : undefined,
+                          background: cell.i === i ? `var(--${block.cls}-bg)` : undefined,
+                          padding: '4px 6px',
+                        }}
+                      >
+                        <span className="row-label" style={{ minWidth: 38, fontSize: 11.5 }}>{TOKENS[i]}</span>
+                        <div className="vec-cells">
+                          {row.map((x, d) => (
+                            <span key={d} className={`vec-cell ${block.cls}`}>
+                              {x.toFixed(2)}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="explain-grid">
+              <div className="explain-card tone-q">
+                <h4 className="explain-card-title">为什么不能直接拿 X 自己跟自己比，非要投影出 Q/K/V？</h4>
+                <div className="explain-card-body">
+                  <p>
+                    同一个词在不同场合扮演不同侧面：“苹果”主动去查别人时要盯住量词（“一台”还是“一个”）；被代词“它”检索时要暴露名词标签；被吸收时要交出“水果/手机”的语义内容。三套权重矩阵 <code>W_Q / W_K / W_V</code> 让模型学会各司其职。
+                  </p>
+                </div>
+              </div>
+              <div className="explain-card tone-kv">
+                <h4 className="explain-card-title">Q/K/V 存在模型文件里吗？</h4>
+                <div className="explain-card-body">
+                  <p>
+                    <strong>不在！</strong> 换一句提问，算出来的 Q、K、V 全都会变（只是推理过程中 K、V 会临时写进第 5 章的 KV Cache）。真正永久写进硬盘并被训练修改的，是 <code>W_Q / W_K / W_V / W_O</code> 这些投影权重矩阵。
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <MathDeepDive title={`Q/K/V 线性投影公式全解（当前行：“${TOKENS[cell.i]}”）`} badge="公式全解" defaultOpen>
+              <FormulaCard
+                tex={QKV_TEX}
+                tone="q"
+                caption="同一份输入矩阵 X 分别乘以三套独立权重矩阵，一次产出全部词的 Q / K / V。"
+                symbols={QKV_SYMBOLS}
+                ops={QKV_OPS}
+              />
+              <div className="formula-live-grid mono">
                 {[0, 1, 2].map((col) => (
-                  <div key={col}>
-                    Q[“{TOKENS[cell.i]}”][{col}] ={' '}
-                    {X_MAT[cell.i].map((xv, k) => `(${xv.toFixed(1)}×${WQ_MAT[k][col].toFixed(1)})`).join(' + ')}
-                    {' = '}
-                    <strong>{math.Q[cell.i][col].toFixed(2)}</strong>
+                  <div key={col} className="formula-live-row">
+                    <span>Q[“{TOKENS[cell.i]}”][{col}]（{DIM_LABELS[col]}维）</span>
+                    <strong>
+                      {X_MAT[cell.i].map((xv, k) => `(${xv.toFixed(1)}×${WQ_MAT[k][col].toFixed(1)})`).join(' + ')} = {math.Q[cell.i][col].toFixed(2)}
+                    </strong>
                   </div>
                 ))}
               </div>
@@ -370,9 +491,9 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
         {/* STEP 1: Q × Kᵀ 3-Matrix Explorer + 2D Dot Product Geometry Lab */}
         {step === 1 && (
           <div className="anim-pop">
-            <div className="panel-card" style={{ marginBottom: 14 }}>
+            <div className="panel-card" style={{ marginBottom: 12 }}>
               <div className="panel-title">
-                <span>三矩阵并排透视：Q [4, 3] × Kᵀ [3, 4] ＝ 相似度矩阵 [4, 4]</span>
+                <span>Part A · 为什么必须转置 Kᵀ？：Q [4, 3] × Kᵀ [3, 4] ＝ [4, 4]</span>
                 <button
                   type="button"
                   className={`seg-btn ${showUntransposed ? 'active' : ''}`}
@@ -613,7 +734,7 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
             <div className="grid-2" style={{ alignItems: 'start' }}>
               <div className="panel-card">
                 <div className="panel-title">
-                  <span>几何直觉实验：为什么“对应相乘再相加（点积）”等于关联度？</span>
+                  <span>Part B · 为什么点积能衡量相似度？</span>
                   <span className="shape-badge w">夹角 θ = {angleDeg}°</span>
                 </div>
 
@@ -694,33 +815,51 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
                     Q · K = {dot2d.toFixed(2)}
                   </span>
                 </div>
-                <div className="formula-box" style={{ marginTop: 0 }}>
-                  Q · K = (1.00 × {kx2d.toFixed(2)}) + (0.00 × {ky2d.toFixed(2)}) ={' '}
-                  <strong>{dot2d.toFixed(2)}</strong>
-                  <br />
-                  等价几何公式：|Q| · |K| · cos({angleDeg}°)
-                </div>
-                <p style={{ fontSize: 13.5, color: 'var(--ink-muted)', marginBottom: 0 }}>
+                <FormulaCard
+                  tex={DOT_TEX}
+                  tone="w"
+                  caption="等价几何意义：两个向量夹角越小（余弦越近 +1），点积分数越高。"
+                  liveText={`Q·K = (1.00×${kx2d.toFixed(2)}) + (0.00×${ky2d.toFixed(2)}) = ${dot2d.toFixed(2)}`}
+                />
+                <p style={{ fontSize: 13, color: 'var(--ink-muted)', marginBottom: 0 }}>
                   {angleDeg <= 35 &&
-                    '✅ 两个箭头几乎指着同一方向（余弦接近 +1）：说明词的“需求特征 Q”和“索引特征 K”高度契合，点积给出很大的正分！'}
+                    '两个箭头几乎同向（余弦接近 +1）：需求 Q 和索引 K 高度契合，点积给出很大正分。'}
                   {angleDeg > 35 &&
                     angleDeg < 120 &&
-                    '➖ 两个箭头趋近垂直（余弦接近 0）：说明两者的特征方向互不相关，点积跌到 0 附近，几乎不分注意力。'}
+                    '两个箭头趋近垂直（余弦接近 0）：特征方向互不相关，几乎不分注意力。'}
                   {angleDeg >= 120 &&
-                    '❌ 两个箭头方向相反（余弦为负）：点积得出负数！待会儿经过 Softmax 的指数函数，负分会被压成接近 0% 的权重。'}
+                    '两个箭头方向相反（余弦为负）：经 Softmax 指数后会被压成接近 0% 的权重。'}
                 </p>
               </div>
             </div>
 
-            <MathDeepDive title="展开总结：为什么一次 Q × Kᵀ 就能算完 16 对关联度？" badge="矩阵乘法意义">
-              <ul style={{ margin: 0, paddingLeft: 18 }}>
-                <li>
-                  <strong>点积是“特征共鸣器”</strong>：如果 <code className="mono">Q</code> 和 <code className="mono">K</code> 在第 3 维（语义）数值都很大（正正得正），乘积就大；一正一负则相互抵消。
-                </li>
-                <li>
-                  <strong>转置 <code className="mono">Kᵀ</code> 是为了对齐行列</strong>：原本 4 个词按行叠成 <code className="mono">[4, 3]</code>；转置后 <code className="mono">Kᵀ</code> 变成 <code className="mono">[3, 4]</code>（4 列对应 4 个词）。于是 <code className="mono">[4, 3] × [3, 4]</code> 一次并行算完 4×4 = 16 对点积！
-                </li>
-              </ul>
+            <div className="explain-grid">
+              <div className="explain-card tone-k">
+                <h4 className="explain-card-title">为什么要转置 K？直接乘不行吗？</h4>
+                <div className="explain-card-body">
+                  <p>
+                    原本 4 个词叠成 <code>Q[4,3]</code> 和 <code>K[4,3]</code>，中间分别是 3 和 4 对不上号。把 K 转置成 <code>Kᵀ[3,4]</code> 后，每个词从“行”翻面成“列”，刚好满足 <code>[4,3] × [3,4] = [4,4]</code>，一次性算完 4×4 = 16 对点积。
+                  </p>
+                </div>
+              </div>
+              <div className="explain-card tone-w">
+                <h4 className="explain-card-title">4×4 分数矩阵里的“行”和“列”各代表谁？</h4>
+                <div className="explain-card-body">
+                  <p>
+                    <strong>行 = 正在提问的词 Q</strong>，<strong>列 = 被检查的历史词 K</strong>。比如第 3 行（“学习”）第 2 列（“深度”）的数值很大，就说明“学习”非常想吸收“深度”的语义。
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <MathDeepDive title="转置与点积相似度公式逐符号拆解" badge="公式全解" defaultOpen>
+              <FormulaCard
+                tex={DOT_TEX}
+                tone="w"
+                caption="转置对齐维度，点积衡量方向共鸣度。"
+                symbols={DOT_SYMBOLS}
+                ops={DOT_OPS}
+              />
             </MathDeepDive>
           </div>
         )}
@@ -820,20 +959,33 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
               </div>
             </div>
 
-            <MathDeepDive title="为什么是除以 √d，而不是直接除以 d？" badge="方差数学推导">
-              <p style={{ marginTop: 0 }}>
-                假设 <code className="mono">q</code> 和 <code className="mono">k</code> 里的每一维都是均值为 0、方差为 1 的独立随机数字：
-              </p>
-              <div className="formula-box">
-                每一项乘积 qᵢ·kᵢ 的方差 = 1
-                <br />
-                把 d 项全部加起来：点积 Q·K 的方差 = d（比如 d=64 时方差膨胀 64 倍）
-                <br />
-                标准差（数值波动幅度） = √方差 = √d
+            <div className="explain-grid">
+              <div className="explain-card tone-w">
+                <h4 className="explain-card-title">为什么维度 d 越大，点积分数会突然“爆炸”？</h4>
+                <div className="explain-card-body">
+                  <p>
+                    点积是把 d 个数相乘再全部加起来：如果 d=3，累加 3 项还算温和；但如果 d=128，128 个随机项加在一起，分数上下波动的标准差就会膨胀成 <strong>√128 ≈ 11.3 倍</strong>，动不动打出 15、20 的极端高分。
+                  </p>
+                </div>
               </div>
-              <p style={{ marginBottom: 0 }}>
-                所以只要把点积除以 <strong>√d</strong>，标准差就恰好被缩回 1（方差回到 1），无论模型维度设计得多大，送进 Softmax 的分数尺度永远保持稳定；如果误除以 d，数值反而会被压得太扁。
-              </p>
+              <div className="explain-card tone-hot">
+                <h4 className="explain-card-title">Softmax 最怕大数字：梯度会被锁死成 0</h4>
+                <div className="explain-card-body">
+                  <p>
+                    下一步 Softmax 要算 <code>eˣ</code>。当两个词分数只差 10 时，<code>e¹⁰ ≈ 22,000</code> 倍！最高分词会瞬间吞掉 99.9% 的注意力，其他词全变 0%，模型在训练期再也收不到梯度去调整关注点。
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <MathDeepDive title="为什么除以 √d 而不是除以 d？逐符号拆解" badge="公式全解" defaultOpen>
+              <FormulaCard
+                tex={SCALE_TEX}
+                tone="w"
+                caption="除以 √d 恰好把标准差拉回 1；若误除以 d 反而把分差压得太扁。"
+                symbols={SCALE_SYMBOLS}
+                ops={SCALE_OPS}
+              />
             </MathDeepDive>
           </div>
         )}
@@ -1075,37 +1227,102 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
             </div>
 
             {step === 3 ? (
-              <MathDeepDive title="为什么因果掩码要设成 -∞，而不是直接设成 0？" badge="掩码原理">
-                <p style={{ margin: 0 }}>
-                  因为下一步要经过指数函数 <code className="mono">eˣ</code>！如果把未来词设成 <code className="mono">0</code>，算出来的指数是 <code className="mono">e⁰ = 1</code>，未来词照样会分到很大一块注意力；只有设成 <strong>-∞</strong>，<code className="mono">e⁻∞ = 0</code> 才能彻底把未来词的权重清零。
-                </p>
-              </MathDeepDive>
-            ) : (
-              <MathDeepDive title={`展开第 ${cell.i} 行（“${TOKENS[cell.i]}”）Softmax 逐项指数算式`} badge="手算可验证">
-                <div className="formula-box" style={{ marginTop: 0 }}>
-                  {TOKENS.map((tok, j) => {
-                    const s = rowScaledMasked[j];
-                    if (!Number.isFinite(s)) {
-                      return (
-                        <div key={tok}>
-                          看“{tok}”: exp(-∞) = 0.000 → 权重 0.0%
-                        </div>
-                      );
-                    }
-                    const eVal = rowDirectExps[j];
-                    const pct = (eVal / rowDirectExpSum) * 100;
-                    return (
-                      <div key={tok}>
-                        看“{tok}”: exp({s.toFixed(2)}) = {eVal.toFixed(3)} → {eVal.toFixed(3)} / {rowDirectExpSum.toFixed(3)} ={' '}
-                        <strong>{pct.toFixed(1)}%</strong>
-                      </div>
-                    );
-                  })}
-                  <div style={{ marginTop: 6, borderTop: '1px dashed var(--border-strong)', paddingTop: 6 }}>
-                    分母总和 Σ exp = {rowDirectExpSum.toFixed(3)}（全部可见词权重相加正好 = 100.0%）
+              <>
+                <div className="explain-grid">
+                  <div className="explain-card tone-hot">
+                    <h4 className="explain-card-title">为什么掩码要设成 -∞，而不是直接设成 0？</h4>
+                    <div className="explain-card-body">
+                      <p>
+                        因为下一步要过指数函数 <code>eˣ</code>！如果把未来词设成 <code>0</code>，算出来 <code>e⁰ = 1</code>，未来词照样会抢走一大块注意力；只有设成 <strong>-∞</strong>，<code>e⁻∞ = 0</code> 才能彻底清零。
+                      </p>
+                    </div>
+                  </div>
+                  <div className="explain-card tone-kv">
+                    <h4 className="explain-card-title">训练防抄答案，推理保 KV Cache 不变</h4>
+                    <div className="explain-card-body">
+                      <p>
+                        训练期盖遮罩是为了防止第 0 行偷看第 1 行的答案；推理期（Prefill）即使整句都发给模型了，也必须保持同样规则——这样前面词的结果永远不依赖后面新生成的词，才能安心存进 KV Cache 复用。
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </MathDeepDive>
+                <MathDeepDive title="因果掩码公式逐符号拆解" badge="公式全解" defaultOpen>
+                  <FormulaCard
+                    tex={MASK_TEX}
+                    tone="hot"
+                    caption="对角线与左下角加 0 原样保留，右上角未来词加 -∞ 彻底屏蔽。"
+                    symbols={MASK_SYMBOLS}
+                    ops={MASK_OPS}
+                  />
+                </MathDeepDive>
+              </>
+            ) : (
+              <>
+                <div className="explain-grid">
+                  <div className="explain-card tone-w">
+                    <h4 className="explain-card-title">Softmax 在每一行里干了什么？</h4>
+                    <div className="explain-card-body">
+                      <p>
+                        每个词各自对自己那一行做 Softmax：先通过 <code>eˣ</code> 把负分变正、把高分拉强，再除以整行总和，变成<strong>横向相加刚好等于 100%</strong> 的“注意力分配配方”。
+                      </p>
+                    </div>
+                  </div>
+                  <div className="explain-card tone-q">
+                    <h4 className="explain-card-title">每一行都是独立的，第 0 行永远 100% 看自己</h4>
+                    <div className="explain-card-body">
+                      <p>
+                        第 0 行（句首“我”）左边没有任何历史词，右边全被遮成 0%，所以它只能把 <strong>100%</strong> 的注意力都留给自己；越往后的词能看到的线索越多，100% 就会按关联度分散给前面的多个词。
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <MathDeepDive title={`Softmax 逐符号拆解与第 ${cell.i} 行（“${TOKENS[cell.i]}”）手算明细`} badge="公式全解" defaultOpen>
+                  <FormulaCard
+                    tex={SOFTMAX_ATTN_TEX}
+                    tone="w"
+                    caption="指数化后按行总和归一，得到相加恒为 100% 的权重表。"
+                    symbols={SOFTMAX_ATTN_SYMBOLS}
+                    ops={SOFTMAX_ATTN_OPS}
+                    liveText={`分母总和 Σ exp = ${rowDirectExpSum.toFixed(3)}`}
+                  />
+                  <div className="data-table-wrap is-compact-nohint">
+                    <table className="data-table is-compact mono" aria-label="选中行 Softmax 手算明细">
+                      <thead>
+                        <tr>
+                          <th>被看词</th>
+                          <th>掩码分 s</th>
+                          <th>exp(s)</th>
+                          <th>占比</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {TOKENS.map((tok, j) => {
+                          const s = rowScaledMasked[j];
+                          if (!Number.isFinite(s)) {
+                            return (
+                              <tr key={tok}>
+                                <td><strong>“{tok}”</strong></td>
+                                <td>-∞</td>
+                                <td>0.000</td>
+                                <td>0.0%</td>
+                              </tr>
+                            );
+                          }
+                          const eVal = rowDirectExps[j];
+                          return (
+                            <tr key={tok} className={cell.j === j ? 'is-active' : undefined}>
+                              <td><strong>“{tok}”</strong></td>
+                              <td>{s.toFixed(2)}</td>
+                              <td>{eVal.toFixed(3)}</td>
+                              <td><strong>{((eVal / rowDirectExpSum) * 100).toFixed(1)}%</strong></td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </MathDeepDive>
+              </>
             )}
           </div>
         )}
@@ -1239,16 +1456,42 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
               </div>
             </div>
 
-            <MathDeepDive title={`展开 Out[“${TOKENS[cell.i]}”] 三个特征维的逐维加权求和`} badge="[1,4] × [4,3]">
-              <div className="formula-box" style={{ marginTop: 0 }}>
+            <div className="explain-grid">
+              <div className="explain-card tone-v">
+                <h4 className="explain-card-title">“× V” 到底在现实里完成了什么？</h4>
+                <div className="explain-card-body">
+                  <p>
+                    前面 4 步都在算“谁该听谁多少”，这一步才真正<strong>把语境信息搬运过来融合</strong>！比如“学习”按照左侧百分比把“深度”的 V 向量按高比重揉进自己体内，输出行 <code>Out[学习]</code> 就升级成了“深度学习里的学习”。
+                  </p>
+                </div>
+              </div>
+              <div className="explain-card tone-kv">
+                <h4 className="explain-card-title">为什么多头注意力（MHA / GQA）还要拆成多个头？</h4>
+                <div className="explain-card-body">
+                  <p>
+                    如果只算 1 份注意力，一个词很难同时既盯语法搭配又盯人称指代。真实模型会把特征拆成 32 个头并行算，再拼接起来乘 <code>W_O</code>。现代模型（Llama 3 / Qwen）普遍采用 <strong>GQA 分组共享 KV</strong>，省下 75%～87.5% 的显存缓存！
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <MathDeepDive title={`完整注意力方程与 Out[“${TOKENS[cell.i]}”] 逐维手算`} badge="公式全解" defaultOpen>
+              <FormulaCard
+                tex={ATTN_OUT_TEX}
+                tone="kv"
+                caption="把 QKᵀ/√d、因果掩码、Softmax 与 ×V 合起来，就是 Transformer 最著名的核心方程。"
+                symbols={ATTN_OUT_SYMBOLS}
+                ops={ATTN_OUT_OPS}
+              />
+              <div className="formula-live-grid mono">
                 {[0, 1, 2].map((d) => (
-                  <div key={d}>
-                    第 {d} 维（{DIM_LABELS[d]}） ={' '}
-                    {TOKENS.slice(0, cell.i + 1)
-                      .map((_, j) => `(${math.weights[cell.i][j].toFixed(3)} × ${math.V[j][d].toFixed(2)})`)
-                      .join(' + ')}
-                    {' = '}
-                    <strong>{math.outputs[cell.i][d].toFixed(2)}</strong>
+                  <div key={d} className="formula-live-row">
+                    <span>第 {d} 维（{DIM_LABELS[d]}）</span>
+                    <strong>
+                      {TOKENS.slice(0, cell.i + 1)
+                        .map((_, j) => `(${math.weights[cell.i][j].toFixed(3)}×${math.V[j][d].toFixed(2)})`)
+                        .join(' + ')} = {math.outputs[cell.i][d].toFixed(2)}
+                    </strong>
                   </div>
                 ))}
               </div>
@@ -1257,6 +1500,8 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
         )}
       </StepControls>
 
+      {step === 5 && (
+        <>
       <div className="mha-gqa-box">
         <div className="panel-title">
           <span>现代架构进阶：多头注意力（MHA）vs 分组查询注意力（GQA）</span>
@@ -1276,6 +1521,27 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
               GQA 分组共享（4 Q / 1 KV · 省 75% 显存）
             </button>
           </div>
+        </div>
+
+        <div className="data-table-wrap" style={{ marginBottom: 12 }}>
+          <table className="data-table cols-3" aria-label="MHA vs GQA 对照表">
+            <thead>
+              <tr>
+                <th style={{ width: '24%' }}>对比项</th>
+                <th style={{ width: '38%' }}>MHA（传统多头）</th>
+                <th style={{ width: '38%' }}>GQA（现代分组共享）</th>
+              </tr>
+            </thead>
+            <tbody>
+              {MHA_GQA_ROWS.map((r) => (
+                <tr key={r.dim}>
+                  <td><strong>{r.dim}</strong></td>
+                  <td>{r.mha}</td>
+                  <td>{r.gqa}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
 
         <div className="global-pipeline-scroll">
@@ -1387,6 +1653,8 @@ export default function AttentionStage({ onStepVisited, onJumpChapter, globalExp
           </div>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }

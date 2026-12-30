@@ -2,11 +2,45 @@ import { useEffect, useId, useState } from 'react';
 import { Link2 } from 'lucide-react';
 import StepControls from '../StepControls.jsx';
 import MathDeepDive from '../MathDeepDive.jsx';
+import { FormulaCard } from '../MathTex.jsx';
 import { GlobalPipelineMap } from '../PipelineMap.jsx';
+
+const ROOFLINE_TEX = String.raw`\begin{aligned}
+t_{\text{move}} &= \frac{V_{\text{bytes}}}{B_{\text{HBM}}} \\
+t_{\text{comp}} &= \frac{\mathrm{FLOPs}}{\Pi_{\text{GPU}}}
+\end{aligned}`;
+const ROOFLINE_SYMBOLS = [
+  { sym: String.raw`V_{\text{bytes}}`, name: '本步搬运字节量', desc: '需要从 HBM 显存搬进芯片 SRAM 的权重 + 历史 KV 大小（本例合计 ~9.5 GB）。' },
+  { sym: String.raw`B_{\text{HBM}}`, name: '显存带宽', desc: 'HBM 与计算核心之间的数据公路宽窄（RTX A5000 ≈ 768 GB/s）。' },
+  { sym: String.raw`\mathrm{FLOPs}`, name: '浮点运算次数', desc: '单步矩阵乘法需要完成的乘加操作总数。' },
+  { sym: String.raw`\Pi_{\text{GPU}}`, name: '峰值算力', desc: '芯片计算核心每秒能完成的运算量（A5000 FP16/TF32 示意 ~110 TFLOPS）。' },
+];
+const ROOFLINE_OPS = [
+  { expr: String.raw`t_{\text{move}} \gg t_{\text{comp}}`, desc: '搬运耗时（~12.33 ms）比计算耗时（~0.22 ms）慢 56 倍，所以整个 Decode 被显存带宽死死卡住（Memory-Bound）。' },
+];
+
+const LEDGER_ROWS = [
+  { step: '步2 · 分词与发令', gb: '~0 GB (4 B)', moveMs: '0.02 ms', compMs: '0.02 ms', note: '仅传 Token ID 与查 1 行 Embedding' },
+  { step: '步3 · RMSNorm + QKV（×40）', gb: '2.1 GB', moveMs: '2.70 ms', compMs: '0.04 ms', note: '搬运 40 层 QKV 投影权重' },
+  { step: '步4 · Attention + KV（×40）', gb: '0.8 GB', moveMs: '1.04 ms', compMs: '0.03 ms', note: '读取 2K 上下文历史 KV 槽位' },
+  { step: '步5 · FFN 前馈层（×40）', gb: '6.1 GB', moveMs: '7.94 ms', compMs: '0.11 ms', note: '占全模型 2/3 参数，最大带宽墙！' },
+  { step: '步6 · LM Head 打分', gb: '0.5 GB', moveMs: '0.65 ms', compMs: '0.02 ms', note: '搬词表投影矩阵产出 Logits' },
+  { step: '合计（单步 Decode）', gb: '9.5 GB', moveMs: '12.35 ms（主体 12.33）', compMs: '0.22 ms', note: '搬运慢约 56 倍（≈81 tok/s 上限）', total: true },
+];
+
+const BW_HIERARCHY_ROWS = [
+  { tier: 'SSD 硬盘（NVMe）', cap: '几 TB', bw: '~3–7 GB/s', role: '仅启动时读 1 次权重文件（.gguf）' },
+  { tier: 'CPU 内存（DDR5）', cap: '32–128 GB', bw: '~50–100 GB/s', role: '加载中转站与主机调度' },
+  { tier: 'PCIe 4.0 x16 总线', cap: '通信通道', bw: '~25–32 GB/s', role: '启动传大文件；推理期仅传 4B Token ID' },
+  { tier: 'GPU 显存（HBM / VRAM）', cap: '24–80 GB', bw: '~768–3,350 GB/s', role: '常驻权重 + KV Cache（Decode 瓶颈所在）' },
+  { tier: '片上 SRAM / Tensor Core', cap: '几十 MB', bw: '~15–30+ TB/s', role: '极快但极小，做实际矩阵乘与 Softmax' },
+];
 
 const SYS_STEPS = [
   {
     short: '1. 启动加载',
+    takeaway: '启动时一次性把约 9 GB 量化权重从硬盘搬进 GPU 显存，之后生成几千字再也不用碰硬盘。',
+    guide: '盯住左侧 Host（SSD → CPU 内存）穿过 PCIe 装进右侧绿色显存“冻结权重 W”仓库。',
     title: '① 启动加载（只做 1 次）：模型权重从硬盘常驻到 GPU 显存',
     desc: '运行模型前，系统把量化权重（约 9 GB，以 14B Q4_K_M 为例）从 SSD 硬盘读进 CPU 内存，再经 PCIe 总线搬入 GPU 显存（HBM）。之后只要不关机，生成文字就再也不用读硬盘了。',
     llmStage: '① 底层基石 / 权重就绪',
@@ -39,6 +73,8 @@ const SYS_STEPS = [
   },
   {
     short: '2. 分词发令',
+    takeaway: '推理期 PCIe 总线只传 4 字节整数 ID，耗时 0.02 ms，完全不是生成慢的元凶。',
+    guide: '盯住左下 CPU 控制器穿过中间 PCIe 细线，把 1 个 Token ID 送到 GPU 激活区。',
     title: '② 分词与发令：CPU 把 Token ID 经 PCIe 发往 GPU',
     desc: 'PCIe 在推理阶段只传极小的整数 ID（4 字节）。GPU 在显存里查词向量表，把它变成长度 d 的数字向量（矩阵形状 [1, d]）。',
     llmStage: '② 分词 & 词向量',
@@ -71,6 +107,8 @@ const SYS_STEPS = [
   },
   {
     short: '3. QKV 投影',
+    takeaway: '显存带宽公路第一次塞满：40 层合计搬运 2.1 GB 权重花 2.70 ms，计算只花 0.04 ms。',
+    guide: '盯住 GPU 内部黄色「显存带宽公路」：权重从 HBM 涌进 SRAM 再喂给 Tensor Core。',
     title: '③ RMSNorm + QKV 投影搬权重：显存公路首次被权重“塞满”',
     desc: '每一层进入 Attention 之前，都要把 QKV 投影权重从 HBM 显存搬进芯片 SRAM 和计算核心，再乘以输入激活算出 Q、K、V。',
     llmStage: '④ RMSNorm + QKV 投影',
@@ -103,6 +141,8 @@ const SYS_STEPS = [
   },
   {
     short: '4. Attention/KV',
+    takeaway: '每吐 1 个新词都要把全部历史 KV 槽位从显存读一遍（2K 上下文约 0.8 GB），再写回 1 槽。',
+    guide: '盯住中间青色双向箭头：HBM 历史 KV 记忆读进核心做 Softmax，再追加写回末尾 1 槽。',
     title: '④ Attention 读写 KV Cache：搬全部历史记忆，写回新 K/V',
     desc: '计算核心把历史上所有 K、V 槽位从 HBM 显存读出来做注意力与 Softmax 计算，并把当前新词算出的 K/V 追加写回 HBM 的 KV Cache 末尾。',
     llmStage: '③ Self-Attention + ⑤ KV Cache',
@@ -135,6 +175,8 @@ const SYS_STEPS = [
   },
   {
     short: '5. FFN 搬权重',
+    takeaway: '全流程最大瓶颈：FFN 搬运 6.1 GB 权重花 7.94 ms，计算只花 0.11 ms——搬运慢了 72 倍！',
+    guide: '盯住中间红色显存带宽公路：搬 6.1 GB FFN 权重只算 1 行输入，核心几乎一直在干等。',
     title: '⑤ FFN 搬运最大权重（核心带宽瓶颈！×40 层重复）',
     desc: 'FFN 权重占整个大模型约 2/3（14B 量化版约 6.1 GB）。这就是单步解码“搬 1 遍算 1 个词”最亏的地方——算力 90% 以上时间都在等数据过显存公路。',
     llmStage: '④ FFN 前馈层（×40 层）',
@@ -167,6 +209,8 @@ const SYS_STEPS = [
   },
   {
     short: '6. LM Head 打分',
+    takeaway: '最后一步搬 0.5 GB 词表权重给 10 万词打分，选完词后只回传 4 字节整数 ID 给 CPU。',
+    guide: '先看右侧搬词表权重进核心打分，再顺着底部绿色箭头回传 1 个 Token ID。',
     title: '⑥ LM Head 词表打分：产出词表分数并回传新词 ID',
     desc: '穿过全部 Transformer 层后，把词表权重从 HBM 搬进核心做打分，得到每个候选词的 FP32 分数（Logits），选出新词 Token ID 后经 PCIe 回传给 CPU。',
     llmStage: '④ LM Head → 输出新词',
@@ -199,6 +243,8 @@ const SYS_STEPS = [
   },
   {
     short: '7. Decode 回环',
+    takeaway: 'CPU 检查不是 <EOS> 就把新词拼回上文开启下一轮——回答 100 字就要把 ~9.5 GB 重搬 100 遍！',
+    guide: '对照上方总图青色回环与下方 CPU → GPU 指令线，把 1 轮完整成本串起来。',
     title: '⑦ Decode 自回归回环：检查 <EOS>，拼回新词进入下一轮',
     desc: 'CPU 收到新词 ID 后先判断是不是停止符 <EOS>；如果不是，就把这个词拼回上文末尾，通过 PCIe 通知 GPU 开始下一轮 Decode——再把第 3~6 步完整重搬一遍。',
     llmStage: '⑤ Decode 自回归循环',
@@ -287,6 +333,9 @@ export default function SystemHardwareStage({ onStepVisited, onJumpChapter }) {
       stepIndex={step}
       onStepChange={setStep}
       shapes={curStep.shapes}
+      pipelineNodes={curStep.pipelineNodes}
+      pipelineNote={curStep.llmStage}
+      hideMobilePipeline
       onJumpChapter={onJumpChapter}
     >
       <div className="sys-stage-topbar">
@@ -585,20 +634,113 @@ export default function SystemHardwareStage({ onStepVisited, onJumpChapter }) {
 
       <div className="sys-summary-note">
         <strong>整轮合计（步骤 2~6，不含一次性启动）：</strong>
-        每吐 1 个词要从 HBM 显存搬约 <strong>~9.5 GB</strong>（含 40 层权重 + 历史 KV），光过公路就要 <strong>~12.3 ms</strong>，真正做乘法只花约 <strong>~0.22 ms</strong>（搬运慢了五十多倍！）。
+        每吐 1 个词要从 HBM 显存搬约 <strong>~9.5 GB</strong>（含 40 层权重 + 历史 KV），光过公路就要 <strong>~12.35 ms</strong>（主体 4 步 12.33 ms），真正做乘法只花约 <strong>~0.22 ms</strong>（搬运慢了五十多倍！）。
         这就是 LLM 推理典型的 <strong>Memory-Bound（显存带宽瓶颈）</strong>。
       </div>
 
-      <MathDeepDive title="AI Infra 常见的 3 个核心优化思路" badge="原理汇总">
-        <p style={{ marginTop: 0 }}>
-          既然单步解码的时间满足 <code>总耗时 ≈ 搬运量 ÷ 显存带宽</code>，工程上的通用优化几乎都围绕“少搬数据、少往返 HBM、搬一次多算几份”：
+      <div className="explain-grid">
+        <div className="explain-card tone-hot">
+          <h4 className="explain-card-title">为什么显卡算力那么强，生成还是“一个字一个字慢”？</h4>
+          <div className="explain-card-body">
+            <p>
+              因为 Decode 每次只算 <strong>1 个新词（1 行向量）</strong>，却不得不把整套 9.5 GB 权重与历史 KV 从显存 HBM 搬进片上 SRAM 再算一次。就像为了查 1 个词，每分钟都要把一整座大书库搬上书桌再搬回去——时间几乎全耗在“搬书路程”上。
+            </p>
+          </div>
+        </div>
+        <div className="explain-card tone-kv">
+          <h4 className="explain-card-title">算账口径核对：0.22 ms 和 12.35 ms 怎么来的？</h4>
+          <div className="explain-card-body">
+            <p>
+              把下面明细表里步骤 2～6 的计算耗时直接相加：<code>0.02 + 0.04 + 0.03 + 0.11 + 0.02 = 0.22 ms</code>；搬运主体 4 步（步 3～6）为 <code>2.70 + 1.04 + 7.94 + 0.65 = 12.33 ms</code>（加上步 2 的 0.02 ms 合计 <strong>12.35 ms</strong>），账目严丝合缝。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <MathDeepDive title="Roofline 瓶颈公式 + 14B 逐项算账明细 + 带宽层级表" badge="硬核账本" defaultOpen>
+        <FormulaCard
+          title="① 搬运耗时 vs 计算耗时（Memory-Bound 判据）"
+          tex={ROOFLINE_TEX}
+          tone="hot"
+          caption="单步实际耗时 ≈ max(t_move, t_comp)；Decode 时搬运远慢于计算。"
+          symbols={ROOFLINE_SYMBOLS}
+          ops={ROOFLINE_OPS}
+        />
+
+        <div className="formula-card-title" style={{ marginTop: 12 }}>
+          ② 14B Q4_K_M @ 768 GB/s 逐项耗时明细表（2K 上下文 · 40 层）
+        </div>
+        <div className="data-table-wrap" style={{ marginTop: 4 }}>
+          <table className="data-table cols-5" aria-label="14B Q4_K_M 逐项耗时明细表">
+            <thead>
+              <tr>
+                <th>步骤</th>
+                <th>搬运量</th>
+                <th>搬运耗时</th>
+                <th>计算耗时</th>
+                <th>说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              {LEDGER_ROWS.map((r) => (
+                <tr key={r.step} className={r.total ? 'is-active' : undefined}>
+                  <td><strong>{r.step}</strong></td>
+                  <td className="mono">{r.gb}</td>
+                  <td className="mono">{r.moveMs}</td>
+                  <td className="mono">{r.compMs}</td>
+                  <td>{r.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="formula-card-title" style={{ marginTop: 12 }}>
+          ③ 存储与带宽层级对比表（越靠近计算核心越快越小）
+        </div>
+        <div className="data-table-wrap" style={{ marginTop: 4 }}>
+          <table className="data-table cols-4" aria-label="存储与带宽层级表">
+            <thead>
+              <tr>
+                <th>硬件层级</th>
+                <th>典型容量</th>
+                <th>典型带宽</th>
+                <th>推理期职责</th>
+              </tr>
+            </thead>
+            <tbody>
+              {BW_HIERARCHY_ROWS.map((r) => (
+                <tr key={r.tier}>
+                  <td><strong>{r.tier}</strong></td>
+                  <td className="mono">{r.cap}</td>
+                  <td className="mono">{r.bw}</td>
+                  <td>{r.role}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p style={{ marginTop: 12, marginBottom: 4 }}>
+          <strong>④ AI Infra 常见的 3 个破墙思路</strong>（都围绕“少搬数据、少往返 HBM、搬 1 次多算几份”）：
         </p>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 20 }}>
-          <li><strong>量化（INT8 / INT4 / FP8）</strong>：把权重从 16 位压到 4~8 位，直接缩小显存体积与每次搬运量。</li>
-          <li><strong>FlashAttention</strong>：通过分块计算把中间结果留在芯片内部 SRAM 缓存里，大幅减少对 HBM 显存的读写往返。</li>
+        <ul style={{ margin: '4px 0 0', paddingLeft: 20 }}>
+          <li><strong>量化（INT8 / INT4 / FP8）</strong>：把权重从 16 位压到 4～8 位，直接缩小显存体积与每次搬运量。</li>
+          <li><strong>FlashAttention</strong>：通过分块计算把中间结果留在芯片内部 SRAM 缓存里，大幅减少对 HBM 的读写往返。</li>
           <li><strong>连续批处理（Batching）</strong>：同一时刻把多个用户的请求打包一起算，权重从显存搬 1 遍就能同时服务很多人。</li>
         </ul>
       </MathDeepDive>
+
+      <div className="cross-site-bridge">
+        <div className="cross-site-bridge-text">
+          <div className="cross-site-bridge-kicker mono">NEXT SERIES · AI INFRA</div>
+          <div className="cross-site-bridge-title">想深入算子融合、KV Cache 调度、量化与多卡并行？</div>
+          <div className="cross-site-bridge-desc">前往《深入理解 AI Infra》（12 章）：从单卡 Roofline 到集群通信、PD 分离与线上推理经济学。</div>
+        </div>
+        <a href="https://mavericreate.top/ai-infra/" className="cross-site-bridge-link">
+          前往 AI Infra ↗
+        </a>
+      </div>
     </StepControls>
   );
 }

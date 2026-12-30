@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Gauge, Pause, Play, RotateCcw } from 'lucide-react';
-import { ChapterPipelineLocator } from './PipelineMap.jsx';
+import { useContext, useEffect, useRef } from 'react';
+import { ChevronLeft, ChevronRight, Eye, Maximize2 } from 'lucide-react';
+import { PIPELINE_ITEMS, PipelineLocationContext } from './PipelineMap.jsx';
 
 /**
- * Reusable interactive step player with Prev/Next/Auto-play/Reset controls,
- * playback speed toggle, live tensor shape / state ribbon, and global-pipeline locator bar.
+ * Slim single-row step navigator with golden reading order:
+ * 1) Mobile-only 1-line live pipeline locator (desktop uses sticky sidebar MiniPipelineMap)
+ * 2) Unified step pills + compact Prev/Next buttons
+ * 3) Top takeaway conclusion + optional shape badges
+ * 4) Optional reading guide right above the interactive stage canvas
  */
 export default function StepControls({
   steps,
@@ -14,142 +17,142 @@ export default function StepControls({
   pipelineNodes = [],
   pipelineNote = '',
   onJumpChapter,
-  globalExpanded,
-  animateFlow = false,
-  flowSequence,
-  flowKey,
-  flowInputText,
-  flowOutputToken,
+  hideMobilePipeline = false,
+  globalExpanded: _globalExpanded,
+  animateFlow: _animateFlow = false,
+  flowSequence: _flowSequence,
+  flowKey: _flowKey,
+  flowInputText: _flowInputText,
+  flowOutputToken: _flowOutputToken,
   children,
 }) {
-  const [playing, setPlaying] = useState(false);
-  const [slowMode, setSlowMode] = useState(false);
+  const current = steps[stepIndex] || steps[0];
+  const pillsRef = useRef(null);
+  const mobilePipeRef = useRef(null);
+  const { setLocation, openMapModal } = useContext(PipelineLocationContext);
+  const nodesKey = pipelineNodes.join(',');
+
+  // Sync live micro-step location into sidebar MiniPipelineMap & zoom modal
+  useEffect(() => {
+    setLocation({ activeNodes: pipelineNodes, note: pipelineNote });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nodesKey, pipelineNote, setLocation]);
 
   useEffect(() => {
-    if (!playing) return undefined;
-    const timer = setInterval(() => {
-      onStepChange((prev) => {
-        if (prev >= steps.length - 1) {
-          setPlaying(false);
-          return prev;
-        }
-        return prev + 1;
-      });
-    }, slowMode ? 4000 : 2200);
-    return () => clearInterval(timer);
-  }, [playing, slowMode, steps.length, onStepChange]);
+    return () => setLocation({ activeNodes: [], note: '' });
+  }, [setLocation]);
 
-  const current = steps[stepIndex] || steps[0];
+  useEffect(() => {
+    const activeEl = pillsRef.current?.querySelector('.step-pill.active');
+    if (activeEl && pillsRef.current.scrollWidth > pillsRef.current.clientWidth) {
+      activeEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  }, [stepIndex]);
 
-  const handleReset = () => {
-    setPlaying(false);
-    onStepChange(0);
-  };
+  useEffect(() => {
+    const activeChip = mobilePipeRef.current?.querySelector('.mp-chip.active');
+    if (activeChip && mobilePipeRef.current.scrollWidth > mobilePipeRef.current.clientWidth) {
+      activeChip.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  }, [nodesKey]);
+
+  const goPrev = () => onStepChange(Math.max(0, stepIndex - 1));
+  const goNext = () => onStepChange(Math.min(steps.length - 1, stepIndex + 1));
 
   return (
     <div className="step-shell">
-      {pipelineNodes.length > 0 && (
-        <ChapterPipelineLocator
-          activeNodes={pipelineNodes}
-          note={pipelineNote}
-          onJumpChapter={onJumpChapter}
-          globalExpanded={globalExpanded}
-          animateFlow={animateFlow}
-          flowSequence={flowSequence}
-          flowKey={flowKey}
-          flowInputText={flowInputText}
-          flowOutputToken={flowOutputToken}
-        />
+      {pipelineNodes.length > 0 && !hideMobilePipeline && (
+        <div className="mobile-pipeline-strip" aria-label="当前步骤在全景流程中的位置">
+          <div className="mobile-pipeline-track" ref={mobilePipeRef}>
+            {PIPELINE_ITEMS.map((item, idx) => {
+              const active = pipelineNodes.includes(item.id);
+              return (
+                <span key={item.id} className="mp-item-wrap">
+                  {idx > 0 && <span className="mp-sep" aria-hidden="true">→</span>}
+                  <button
+                    type="button"
+                    className={`mp-chip tone-${item.tone} ${active ? 'active' : ''}`}
+                    onClick={() => onJumpChapter?.(item.chId)}
+                  >
+                    {active && <span className="mp-dot" aria-hidden="true" />}
+                    <span>{item.label}</span>
+                  </button>
+                </span>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            className="mobile-pipeline-zoom-btn"
+            onClick={openMapModal}
+            aria-label="放大查看全景流程图"
+          >
+            <Maximize2 size={11} />
+            <span>全景</span>
+          </button>
+        </div>
       )}
-      <div className="step-toolbar">
-        <div className="btn-group">
-          <button
-            type="button"
-            className="ctrl-btn"
-            onClick={() => {
-              setPlaying(false);
-              onStepChange(Math.max(0, stepIndex - 1));
-            }}
-            disabled={stepIndex === 0}
-          >
-            <ChevronLeft size={15} /> 上一步
-          </button>
 
-          <button
-            type="button"
-            className={`ctrl-btn ${playing ? 'playing' : 'primary'}`}
-            onClick={() => {
-              if (!playing && stepIndex >= steps.length - 1) {
-                onStepChange(0);
-              }
-              setPlaying((p) => !p);
-            }}
-          >
-            {playing ? (
-              <>
-                <Pause size={14} /> 暂停演示
-              </>
-            ) : (
-              <>
-                <Play size={14} /> {stepIndex >= steps.length - 1 ? '重播动画' : '自动播放'}
-              </>
-            )}
-          </button>
-
-          <button
-            type="button"
-            className="ctrl-btn"
-            onClick={() => {
-              setPlaying(false);
-              onStepChange(Math.min(steps.length - 1, stepIndex + 1));
-            }}
-            disabled={stepIndex === steps.length - 1}
-          >
-            下一步 <ChevronRight size={15} />
-          </button>
-
-          <button type="button" className="ctrl-btn" onClick={handleReset} title="回到第一步">
-            <RotateCcw size={14} /> 重置
-          </button>
+      <div className="step-nav-bar">
+        <div className="step-pills" ref={pillsRef} role="tablist" aria-label="本章小节切换">
+          {steps.map((s, idx) => (
+            <button
+              key={s.title}
+              type="button"
+              role="tab"
+              aria-selected={idx === stepIndex}
+              className={`step-pill ${idx === stepIndex ? 'active' : idx < stepIndex ? 'visited' : ''}`}
+              onClick={() => onStepChange(idx)}
+            >
+              <span className="mono">{idx + 1}.</span>
+              <span>{s.short || s.title}</span>
+            </button>
+          ))}
         </div>
 
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-          <button
-            type="button"
-            className={`speed-btn ${slowMode ? 'active' : ''}`}
-            onClick={() => setSlowMode((s) => !s)}
-            title="切换自动播放速度"
-          >
-            <Gauge size={13} />
-            <span>{slowMode ? '0.5× 慢速' : '1× 标准'}</span>
-          </button>
-          <span className="mono" style={{ fontSize: 12, color: 'var(--ink-subtle)' }}>
-            步骤 {stepIndex + 1} / {steps.length}
+        <div className="step-nav-actions">
+          <span className="mono step-counter">
+            {stepIndex + 1} / {steps.length}
           </span>
-        </div>
-      </div>
-
-      <div className="step-pills">
-        {steps.map((s, idx) => (
           <button
-            key={s.title}
             type="button"
-            className={`step-pill ${idx === stepIndex ? 'active' : idx < stepIndex ? 'visited' : ''}`}
-            onClick={() => {
-              setPlaying(false);
-              onStepChange(idx);
-            }}
+            className="step-arrow-btn"
+            onClick={goPrev}
+            disabled={stepIndex === 0}
+            aria-label="上一节"
           >
-            <span>{idx + 1}.</span>
-            <span>{s.short || s.title}</span>
+            <ChevronLeft size={14} />
+            <span>上一节</span>
           </button>
-        ))}
+          <button
+            type="button"
+            className="step-arrow-btn is-next"
+            onClick={goNext}
+            disabled={stepIndex === steps.length - 1}
+            aria-label="下一节"
+          >
+            <span>下一节</span>
+            <ChevronRight size={14} />
+          </button>
+        </div>
       </div>
 
       <div className="step-explain">
         <div className="step-explain-text">
-          <h4 className="step-explain-title">{current.title}</h4>
-          <p className="step-explain-desc">{current.desc}</p>
+          {current.takeaway ? (
+            <>
+              <div className="step-takeaway-line">
+                <span className="step-takeaway-label mono">核心结论</span>
+                <strong className="step-takeaway-text">{current.takeaway}</strong>
+              </div>
+              {current.desc && <p className="step-explain-desc">{current.desc}</p>}
+            </>
+          ) : (
+            <>
+              <h4 className="step-explain-title">{current.title}</h4>
+              <p className="step-explain-desc">{current.desc}</p>
+            </>
+          )}
         </div>
         {shapes.length > 0 && (
           <div className="shape-ribbon" aria-label="当前张量维度">
@@ -162,7 +165,18 @@ export default function StepControls({
         )}
       </div>
 
-      <div className="stage-canvas">{children}</div>
+      <div className="stage-canvas">
+        {current.guide && (
+          <div className="read-guide-bar">
+            <Eye size={13} className="read-guide-icon" aria-hidden="true" />
+            <span>
+              <strong>怎么看：</strong>
+              {current.guide}
+            </span>
+          </div>
+        )}
+        {children}
+      </div>
     </div>
   );
 }

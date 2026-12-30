@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  ArrowLeft,
+  ArrowRight,
   Binary,
   BookMarked,
   CheckCircle2,
@@ -10,6 +12,7 @@ import {
   Map,
   MessageSquareHeart,
   Sparkles,
+  X,
 } from 'lucide-react';
 import NeuralBasicsStage from './components/stages/NeuralBasicsStage.jsx';
 import TokenizerStage from './components/stages/TokenizerStage.jsx';
@@ -18,12 +21,15 @@ import TransformerBlockStage from './components/stages/TransformerBlockStage.jsx
 import KvCacheStage from './components/stages/KvCacheStage.jsx';
 import LifecycleStage from './components/stages/LifecycleStage.jsx';
 import SystemHardwareStage from './components/stages/SystemHardwareStage.jsx';
-import { GlobalPipelineMap } from './components/PipelineMap.jsx';
+import {
+  GlobalPipelineMap,
+  MiniPipelineMap,
+  PipelineLocationContext,
+} from './components/PipelineMap.jsx';
 import ChapterQuiz from './components/ChapterQuiz.jsx';
 import GlossaryModal from './components/GlossaryModal.jsx';
 
 const COMPLETED_STORAGE_KEY = 'llm-explainer-completed-v1';
-const MAPS_STORAGE_KEY = 'llm-explainer-show-maps-v1';
 
 const CHAPTERS = [
   {
@@ -177,62 +183,116 @@ const CHAPTERS = [
   },
 ];
 
+const CHAPTER_ID_SET = new Set(CHAPTERS.map((c) => c.id));
+
 function readJsonStorage(key, fallback) {
   try {
     const raw = window.localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : fallback;
   } catch {
     return fallback;
   }
 }
 
+function parseHashChapter(rawHash) {
+  const clean = String(rawHash || '').replace(/^#/, '').trim().toLowerCase();
+  return CHAPTER_ID_SET.has(clean) ? clean : null;
+}
+
+function readInitialChapter() {
+  try {
+    return parseHashChapter(window.location.hash) || 'ch1';
+  } catch {
+    return 'ch1';
+  }
+}
+
 export default function App() {
-  const [activeId, setActiveId] = useState('ch1');
+  const [activeId, setActiveId] = useState(readInitialChapter);
   const [completed, setCompleted] = useState(() => readJsonStorage(COMPLETED_STORAGE_KEY, {}));
-  const [showAllMaps, setShowAllMaps] = useState(() => readJsonStorage(MAPS_STORAGE_KEY, true));
+  const [mapModalOpen, setMapModalOpen] = useState(false);
+  const [pipelineLoc, setPipelineLoc] = useState({ activeNodes: [], note: '' });
   const [glossaryOpen, setGlossaryOpen] = useState(false);
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(COMPLETED_STORAGE_KEY, JSON.stringify(completed));
+      const nextRaw = JSON.stringify(completed);
+      if (window.localStorage.getItem(COMPLETED_STORAGE_KEY) !== nextRaw) {
+        window.localStorage.setItem(COMPLETED_STORAGE_KEY, nextRaw);
+      }
     } catch {
       // Ignore storage quota / privacy mode errors
     }
   }, [completed]);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(MAPS_STORAGE_KEY, JSON.stringify(showAllMaps));
-    } catch {
-      // Ignore storage errors
-    }
-  }, [showAllMaps]);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveId(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: '-25% 0px -55% 0px', threshold: 0.05 },
-    );
-
-    CHAPTERS.forEach(({ id }) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
+    const onStorage = (e) => {
+      if (e.key === COMPLETED_STORAGE_KEY || e.key === null) {
+        setCompleted(readJsonStorage(COMPLETED_STORAGE_KEY, {}));
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
-  const scrollTo = (id) => {
+  useEffect(() => {
+    const onHashChange = () => {
+      const chId = parseHashChapter(window.location.hash);
+      if (!chId) return;
+      setActiveId(chId);
+      requestAnimationFrame(() => {
+        const el = document.getElementById('chapter-focus-anchor');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    if (!mapModalOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMapModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mapModalOpen]);
+
+  const openMapModal = useCallback(() => setMapModalOpen(true), []);
+
+  const pipelineCtxValue = useMemo(
+    () => ({
+      activeNodes: pipelineLoc.activeNodes,
+      note: pipelineLoc.note,
+      setLocation: setPipelineLoc,
+      openMapModal,
+    }),
+    [pipelineLoc.activeNodes, pipelineLoc.note, openMapModal],
+  );
+
+  const selectChapter = useCallback((id) => {
+    if (!CHAPTER_ID_SET.has(id)) return;
     setActiveId(id);
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+    setPipelineLoc({ activeNodes: [], note: '' });
+    try {
+      window.history.replaceState(null, '', `#${id}`);
+    } catch {
+      // Ignore history errors
+    }
+    requestAnimationFrame(() => {
+      const el = document.getElementById('chapter-focus-anchor');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }, []);
+
+  const activeIdx = CHAPTERS.findIndex((ch) => ch.id === activeId);
+  const activeCh = CHAPTERS[activeIdx] || CHAPTERS[0];
+  const prevCh = activeIdx > 0 ? CHAPTERS[activeIdx - 1] : null;
+  const nextCh = activeIdx < CHAPTERS.length - 1 ? CHAPTERS[activeIdx + 1] : null;
+  const { Stage } = activeCh;
+  const isDone = Boolean(completed[activeCh.id]);
 
   const doneCount = CHAPTERS.filter((ch) => Boolean(completed[ch.id])).length;
   const pct = Math.round((doneCount / CHAPTERS.length) * 100);
@@ -260,6 +320,9 @@ export default function App() {
             </a>
             <a href="https://mavericreate.top/ai-infra/" className="nav-desktop-only">
               AI Infra <span className="arrow" aria-hidden="true">↗</span>
+            </a>
+            <a href="https://mavericreate.top/ai-agent/" className="nav-desktop-only">
+              AI Agent <span className="arrow" aria-hidden="true">↗</span>
             </a>
             <a href="https://mavericreate.top/" className="nav-desktop-only">
               Home <span className="arrow" aria-hidden="true">↗</span>
@@ -290,23 +353,23 @@ export default function App() {
           onClick={() => setGlossaryOpen(true)}
         >
           <BookMarked size={13} />
-          <span>术语速查</span>
+          <span>术语</span>
         </button>
         {CHAPTERS.map((ch) => (
           <button
             key={ch.id}
             type="button"
             className={`mobile-pill ${activeId === ch.id ? 'active' : ''}`}
-            onClick={() => scrollTo(ch.id)}
+            onClick={() => selectChapter(ch.id)}
           >
-            <span>{ch.num}</span>
+            <span className="mono">{ch.id.replace('ch', '')}</span>
             <span>{ch.short}</span>
           </button>
         ))}
       </nav>
 
       <div className="main-layout">
-        <aside className="sidebar">
+        <aside className="sidebar" aria-label="学习路线">
           <div className="sidebar-title">
             <span>学习路线</span>
             <span className="mono">{doneCount}/{CHAPTERS.length}</span>
@@ -318,24 +381,31 @@ export default function App() {
           <div className="nav-list">
             {CHAPTERS.map((ch) => {
               const Icon = ch.icon;
-              const isDone = Boolean(completed[ch.id]);
+              const chDone = Boolean(completed[ch.id]);
               return (
                 <button
                   key={ch.id}
                   type="button"
                   className={`nav-item ${activeId === ch.id ? 'active' : ''}`}
-                  onClick={() => scrollTo(ch.id)}
+                  onClick={() => selectChapter(ch.id)}
                 >
                   <Icon size={16} className="nav-icon" />
                   <span className="nav-item-text">
                     <span className="nav-item-num">{ch.num}</span>
                     <span className="nav-item-label">{ch.title}</span>
                   </span>
-                  {isDone && <CheckCircle2 size={15} className="nav-done" />}
+                  {chDone && <CheckCircle2 size={15} className="nav-done" />}
                 </button>
               );
             })}
           </div>
+
+          <MiniPipelineMap
+            activeChapterId={activeId}
+            activeNodes={pipelineLoc.activeNodes}
+            note={pipelineLoc.note}
+            onOpenModal={() => setMapModalOpen(true)}
+          />
 
           <div className="sidebar-tools">
             <button
@@ -345,14 +415,6 @@ export default function App() {
               onClick={() => setGlossaryOpen(true)}
             >
               <BookMarked size={14} /> 术语速查词典
-            </button>
-            <button
-              type="button"
-              className="ctrl-btn"
-              style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}
-              onClick={() => setShowAllMaps((v) => !v)}
-            >
-              <Map size={14} /> {showAllMaps ? '全部收起章内总图' : '全部展开章内总图'}
             </button>
           </div>
 
@@ -378,82 +440,104 @@ export default function App() {
         </aside>
 
         <main className="content-col">
-          <header className="hero-card">
-            <div className="hero-top-row">
+          <header className="hero-card hero-compact">
+            <div className="hero-eyebrow-row">
               <div className="eyebrow">
                 <span className="eyebrow-dot" aria-hidden="true" />
-                <span>INTERACTIVE GUIDE · LLM FUNDAMENTALS</span>
+                <span>INTERACTIVE GUIDE · 7 CHAPTERS · 36 STEPS</span>
+              </div>
+            </div>
+            <h1>大语言模型（LLM）是怎么工作的？</h1>
+            <p className="hero-sub hero-sub-compact">
+              顺着 7 章交互图解，一次聚焦 1 章：从文字接龙、分词、自注意力到 KV Cache、对齐与显卡数据搬运。
+            </p>
+          </header>
+
+          <section key={activeCh.id} id="chapter-focus-anchor" className="chapter-section">
+            <div className="chapter-header">
+              <div>
+                <div className="chapter-kicker">
+                  <span className="mono">{activeCh.code}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{activeCh.num}</span>
+                </div>
+                <h2>{activeCh.title}</h2>
+                {activeCh.subtitle && (
+                  <div className="chapter-subtitle mono">{activeCh.subtitle}</div>
+                )}
               </div>
               <button
                 type="button"
-                className="lang-toggle"
-                onClick={() => setGlossaryOpen(true)}
+                className="ctrl-btn"
+                onClick={() =>
+                  setCompleted((prev) => ({ ...prev, [activeCh.id]: !prev[activeCh.id] }))
+                }
+                style={
+                  isDone
+                    ? {
+                        background: 'var(--ok-bg)',
+                        borderColor: 'var(--ok-border)',
+                        color: 'var(--ok-color)',
+                      }
+                    : undefined
+                }
               >
-                <BookMarked size={12} /> 术语速查词典
+                <CheckCircle2 size={14} />
+                {isDone ? '已掌握本章' : '标记已掌握'}
               </button>
             </div>
-            <h1>大语言模型（LLM）是怎么工作的？</h1>
-            <p className="hero-sub">
-              即使以前完全没接触过神经网络和 Transformer，也能顺着这 7 章可一步步播放的交互动画，彻底搞懂：神经网络权重是什么、文字如何变成矩阵、Self-Attention 怎么算、聊天时 Prefill 与 KV Cache 如何运转、AI 助手如何练成，以及模型在真实计算机硬件里到底怎么搬运数据。
-            </p>
-            <GlobalPipelineMap activeChapterId={activeId} onSelectChapter={scrollTo} animateFlow />
-          </header>
 
-          {CHAPTERS.map((ch) => {
-            const { Stage } = ch;
-            const isDone = Boolean(completed[ch.id]);
-            return (
-              <section key={ch.id} id={ch.id} className="chapter-section">
-                <div className="chapter-header">
-                  <div>
-                    <div className="chapter-kicker">
-                      <span className="mono">{ch.code}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{ch.num}</span>
-                    </div>
-                    <h2>{ch.title}</h2>
-                    {ch.subtitle && (
-                      <div className="chapter-subtitle mono">{ch.subtitle}</div>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    className="ctrl-btn"
-                    onClick={() =>
-                      setCompleted((prev) => ({ ...prev, [ch.id]: !prev[ch.id] }))
-                    }
-                    style={
-                      isDone
-                        ? {
-                            background: 'var(--ok-bg)',
-                            borderColor: 'var(--ok-border)',
-                            color: 'var(--ok-color)',
-                          }
-                        : undefined
-                    }
-                  >
-                    <CheckCircle2 size={14} />
-                    {isDone ? '已掌握本章' : '标记已掌握'}
-                  </button>
-                </div>
+            <div className="analogy-bar">
+              <strong>直觉类比：</strong>
+              <span>{activeCh.analogy}</span>
+            </div>
 
-                <p className="chapter-lead">{ch.lead}</p>
-                <div className="analogy-box">
-                  <strong>生活类比：</strong> {ch.analogy}
-                </div>
+            <PipelineLocationContext.Provider value={pipelineCtxValue}>
+              <Stage
+                key={activeCh.id}
+                onJumpChapter={selectChapter}
+                onStepVisited={() =>
+                  setCompleted((prev) => (prev[activeCh.id] ? prev : { ...prev, [activeCh.id]: true }))
+                }
+              />
+            </PipelineLocationContext.Provider>
 
-                <Stage
-                  onJumpChapter={scrollTo}
-                  globalExpanded={showAllMaps}
-                  onStepVisited={() =>
-                    setCompleted((prev) => (prev[ch.id] ? prev : { ...prev, [ch.id]: true }))
-                  }
-                />
+            <ChapterQuiz key={activeCh.id} quiz={activeCh.quiz} />
 
-                <ChapterQuiz quiz={ch.quiz} />
-              </section>
-            );
-          })}
+            <nav className="chapter-pager" aria-label="上一章与下一章">
+              {prevCh ? (
+                <button
+                  type="button"
+                  className={`pager-btn ${!nextCh ? 'is-solo' : ''}`}
+                  onClick={() => selectChapter(prevCh.id)}
+                >
+                  <ArrowLeft size={15} />
+                  <span className="pager-btn-meta">
+                    <span className="mono pager-dir">上一章</span>
+                    <span className="pager-name">{`${prevCh.num} · ${prevCh.short}`}</span>
+                  </span>
+                </button>
+              ) : (
+                <span />
+              )}
+
+              {nextCh ? (
+                <button
+                  type="button"
+                  className={`pager-btn is-next ${!prevCh ? 'is-solo' : ''}`}
+                  onClick={() => selectChapter(nextCh.id)}
+                >
+                  <span className="pager-btn-meta" style={{ textAlign: 'right' }}>
+                    <span className="mono pager-dir">下一章</span>
+                    <span className="pager-name">{`${nextCh.num} · ${nextCh.short}`}</span>
+                  </span>
+                  <ArrowRight size={15} />
+                </button>
+              ) : (
+                <span />
+              )}
+            </nav>
+          </section>
 
           <footer className="site-footer">
             <div className="site-footer-inner">
@@ -463,6 +547,7 @@ export default function App() {
                 <a href="https://mavericreate.top/dl-foundations/">DL 地基</a>
                 <a href="https://mavericreate.top/vlm-explainer/">VLM 视觉</a>
                 <a href="https://mavericreate.top/ai-infra/">AI Infra</a>
+                <a href="https://mavericreate.top/ai-agent/">AI Agent</a>
                 <a href="https://mavericreate.top/">Home</a>
                 <a href="https://www.mavericreate.top/Blogs" target="_blank" rel="noreferrer">
                   Blog
@@ -480,10 +565,55 @@ export default function App() {
         </main>
       </div>
 
+      {mapModalOpen && (
+        <div
+          className="map-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          id="global-map-modal"
+          aria-label="大语言模型 7 章全景流程图"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setMapModalOpen(false);
+          }}
+        >
+          <div className="map-modal-panel anim-pop">
+            <div className="map-modal-header">
+              <div className="map-modal-title-group">
+                <Map size={16} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                <h3>大语言模型（LLM）全景流程图</h3>
+                <span className="shape-badge q">{`${activeCh.num} · ${activeCh.short}`}</span>
+              </div>
+              <button
+                type="button"
+                className="ctrl-btn"
+                onClick={() => setMapModalOpen(false)}
+                aria-label="关闭全景总图"
+              >
+                <X size={15} /> 关闭
+              </button>
+            </div>
+            <div className="map-modal-body">
+              <p className="map-modal-hint">
+                高亮模块即当前小节所处位置；点击任意模块可跳转对应章节（按 Esc 也可关闭）。
+              </p>
+              <GlobalPipelineMap
+                activeChapterId={activeId}
+                activeNodes={pipelineLoc.activeNodes}
+                onSelectChapter={(id) => {
+                  selectChapter(id);
+                  setMapModalOpen(false);
+                }}
+                animateFlow
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
       <GlossaryModal
         open={glossaryOpen}
         onClose={() => setGlossaryOpen(false)}
-        onJumpChapter={scrollTo}
+        onJumpChapter={selectChapter}
       />
     </div>
   );

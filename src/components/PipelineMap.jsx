@@ -1,5 +1,16 @@
-import React, { useEffect, useId, useState } from 'react';
-import { ChevronDown, ChevronRight, Map, Pause, Play } from 'lucide-react';
+import React, { createContext, useEffect, useId, useState } from 'react';
+import { ChevronDown, ChevronRight, Map, Maximize2, Pause, Play } from 'lucide-react';
+
+/**
+ * Shared live location context so any active chapter step highlights both
+ * the desktop sticky sidebar MiniPipelineMap and the zoomed full-size modal.
+ */
+export const PipelineLocationContext = createContext({
+  activeNodes: [],
+  note: '',
+  setLocation: () => {},
+  openMapModal: () => {},
+});
 
 const HERO_FLOW_SEQUENCE = [
   { id: 'input', extra: [], label: '① 接收原始提问 “今天天气”' },
@@ -774,7 +785,7 @@ export function GlobalPipelineMap({
 }
 
 /**
- * Embedded per-chapter total flowchart + step locator bar (default expanded).
+ * Embedded per-chapter total flowchart + step locator bar (default collapsed to 1 slim row).
  */
 export function ChapterPipelineLocator({
   activeNodes = [],
@@ -788,7 +799,7 @@ export function ChapterPipelineLocator({
   flowOutputToken,
 }) {
   const [expanded, setExpanded] = useState(
-    typeof globalExpanded === 'boolean' ? globalExpanded : true,
+    typeof globalExpanded === 'boolean' ? globalExpanded : false,
   );
 
   useEffect(() => {
@@ -798,18 +809,13 @@ export function ChapterPipelineLocator({
   }, [globalExpanded]);
 
   return (
-    <div className="pipeline-locator" aria-label="当前步骤在全局流程中的位置">
+    <div className={`pipeline-locator ${expanded ? 'is-expanded' : ''}`} aria-label="当前步骤在全局流程中的位置">
       <div className="locator-header-row">
         <div className="locator-header-left">
           <span className="locator-prefix">
             <Map size={12} /> 全景定位
           </span>
-          {note && (
-            <span className="locator-note">
-              <strong>当前位置：</strong>
-              {note}
-            </span>
-          )}
+          {note && <span className="locator-note">{note}</span>}
         </div>
         <button
           type="button"
@@ -817,12 +823,12 @@ export function ChapterPipelineLocator({
           aria-expanded={expanded}
           onClick={() => setExpanded((v) => !v)}
         >
-          <span>{expanded ? '收起总流程图' : '展开总流程图'}</span>
-          {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+          <span>{expanded ? '收起总图' : '展开总图'}</span>
+          {expanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
         </button>
       </div>
 
-      {expanded ? (
+      {expanded && (
         <GlobalPipelineMap
           activeNodes={activeNodes}
           onSelectChapter={onJumpChapter}
@@ -833,33 +839,330 @@ export function ChapterPipelineLocator({
           flowInputText={flowInputText}
           flowOutputToken={flowOutputToken}
         />
-      ) : (
-        <div className="locator-track">
-          {PIPELINE_ITEMS.filter(
-            (item) => activeNodes.includes(item.id) || ['foundation', 'tokenize', 'attention', 'kvcache', 'ffn', 'lmhead', 'training'].includes(item.id),
-          ).map((item, idx) => {
-            const active = activeNodes.includes(item.id);
-            return (
-              <React.Fragment key={item.id}>
-                {idx > 0 && (
-                  <span className="locator-sep" aria-hidden="true">
-                    {item.id === 'kvcache' ? '⇄' : '→'}
-                  </span>
-                )}
-                <button
-                  type="button"
-                  className={`locator-chip tone-${item.tone} ${active ? 'active' : ''}`}
-                  onClick={() => onJumpChapter?.(item.chId)}
-                  title={`跳转到${item.label}`}
-                >
-                  {active && <span className="locator-dot" aria-hidden="true" />}
-                  <span>{item.label}</span>
-                </button>
-              </React.Fragment>
-            );
-          })}
-        </div>
       )}
     </div>
+  );
+}
+
+const MINI_NODE_LABELS = {
+  foundation: '底层基石',
+  tokenize: '分词/词向量',
+  rmsnorm: 'RMSNorm',
+  attention: '自注意力',
+  kvcache: 'KV Cache',
+  residual: '残差 (+x)',
+  ffn: 'FFN 前馈层',
+  lmhead: 'LM Head',
+  decode_loop: 'Decode 循环',
+  training: '训练对齐',
+};
+
+/**
+ * Purpose-built schematic mini-map engineered for the ~230px sticky desktop sidebar.
+ * Mirrors GlobalPipelineMap 1:1 with semantic colors and real-time micro-step highlighting.
+ */
+export function MiniPipelineMap({
+  activeChapterId,
+  activeNodes = [],
+  note = '',
+  onOpenModal,
+}) {
+  const hasNodes = activeNodes && activeNodes.length > 0;
+  const isActive = (nodeId, chId) =>
+    hasNodes ? activeNodes.includes(nodeId) : activeChapterId === chId;
+
+  const boxStyle = (nodeId, chId, baseFill, activeFill, baseStroke, activeStroke) => {
+    const active = isActive(nodeId, chId);
+    return {
+      fill: active ? activeFill : baseFill,
+      stroke: active ? activeStroke : baseStroke,
+      strokeWidth: active ? 2.1 : 1.0,
+      transition: 'all 0.2s ease',
+    };
+  };
+
+  const textFill = (nodeId, chId, activeColor) =>
+    isActive(nodeId, chId) ? activeColor : '#7a7873';
+
+  const blockActive = hasNodes
+    ? ['rmsnorm', 'attention', 'residual', 'kvcache', 'ffn'].some((id) =>
+        activeNodes.includes(id),
+      )
+    : ['ch3', 'ch4', 'ch5'].includes(activeChapterId);
+
+  const activeNames = hasNodes
+    ? activeNodes.map((id) => MINI_NODE_LABELS[id] || id).join(' · ')
+    : note || '';
+
+  return (
+    <button
+      type="button"
+      className="mini-map-card"
+      onClick={onOpenModal}
+      aria-label="展开全景流程图定位"
+      title="点击放大查看完整全景流程图"
+    >
+      <div className="mini-map-head">
+        <span className="mini-map-title">
+          <Map size={12} />
+          <span>全景定位</span>
+        </span>
+        <span className="mini-map-zoom mono">
+          <Maximize2 size={10} />
+          <span>放大</span>
+        </span>
+      </div>
+
+      <svg
+        viewBox="0 0 240 132"
+        className="mini-map-svg"
+        aria-hidden="true"
+      >
+        {/* Top Autoregressive Decode Loop */}
+        <path
+          d="M 222 44 L 222 15 Q 222 11 217 11 L 24 11 Q 20 11 20 15 L 20 42"
+          fill="none"
+          stroke={isActive('decode_loop', 'ch5') ? '#4fd1c5' : '#2b4a48'}
+          strokeWidth={isActive('decode_loop', 'ch5') ? 1.8 : 1.1}
+          strokeDasharray="4 3"
+        />
+        <rect
+          x="84"
+          y="4"
+          width="74"
+          height="14"
+          rx="7"
+          style={boxStyle('decode_loop', 'ch5', '#101b1b', '#163838', '#24524f', '#4fd1c5')}
+        />
+        <text
+          x="121"
+          y="14"
+          textAnchor="middle"
+          fontSize="7.8"
+          fontWeight="700"
+          fill={textFill('decode_loop', 'ch5', '#4fd1c5')}
+        >
+          ↻ Decode 循环
+        </text>
+
+        {/* Main Row: Tokenize -> [Transformer Block] -> LM Head */}
+        <rect
+          x="4"
+          y="44"
+          width="32"
+          height="32"
+          rx="5"
+          style={boxStyle('tokenize', 'ch2', '#13161e', '#1b2d47', '#263954', '#7ab3f8')}
+        />
+        <text
+          x="20"
+          y="63"
+          textAnchor="middle"
+          fontSize="8.5"
+          fontWeight="700"
+          fill={textFill('tokenize', 'ch2', '#7ab3f8')}
+        >
+          分词
+        </text>
+
+        <line x1="36" y1="60" x2="43" y2="60" stroke="#52504c" strokeWidth="1.2" />
+
+        {/* Outer Transformer Block Box */}
+        <rect
+          x="43"
+          y="25"
+          width="156"
+          height="68"
+          rx="7"
+          fill="#0f0f12"
+          stroke={blockActive ? 'rgba(180, 151, 248, 0.72)' : '#2a2a30'}
+          strokeWidth={blockActive ? 1.3 : 1.0}
+          strokeDasharray="4 3"
+        />
+        <text
+          x="50"
+          y="36"
+          fontSize="7"
+          fontWeight="600"
+          fill={blockActive ? '#a796cf' : '#5e5c58'}
+        >
+          Block × N 层
+        </text>
+
+        {/* Residual Skip Arc */}
+        <path
+          d="M 48 56 L 48 40 L 146 40 L 146 50"
+          fill="none"
+          stroke={isActive('residual', 'ch4') ? '#7ab3f8' : '#2d3b52'}
+          strokeWidth={isActive('residual', 'ch4') ? 1.9 : 1.0}
+          strokeDasharray="3 2"
+        />
+        {isActive('residual', 'ch4') && (
+          <circle cx="146" cy="59" r="4" fill="#1b2940" stroke="#7ab3f8" strokeWidth="1.4" />
+        )}
+
+        {/* RMSNorm */}
+        <rect
+          x="50"
+          y="45"
+          width="36"
+          height="28"
+          rx="5"
+          style={boxStyle('rmsnorm', 'ch4', '#14151a', '#1b2d47', '#2b3242', '#7ab3f8')}
+        />
+        <text
+          x="68"
+          y="62"
+          textAnchor="middle"
+          fontSize="8"
+          fontWeight="700"
+          fill={textFill('rmsnorm', 'ch4', '#7ab3f8')}
+        >
+          Norm
+        </text>
+
+        {/* Self-Attention */}
+        <rect
+          x="93"
+          y="45"
+          width="46"
+          height="24"
+          rx="5"
+          style={boxStyle('attention', 'ch3', '#16141e', '#2a1f47', '#352b4f', '#b497f8')}
+        />
+        <text
+          x="116"
+          y="60"
+          textAnchor="middle"
+          fontSize="8.5"
+          fontWeight="700"
+          fill={textFill('attention', 'ch3', '#b497f8')}
+        >
+          Attn
+        </text>
+
+        {/* KV Cache below Attention */}
+        <line
+          x1="116"
+          y1="69"
+          x2="116"
+          y2="74"
+          stroke={isActive('kvcache', 'ch5') ? '#4fd1c5' : '#244745'}
+          strokeWidth="1.2"
+        />
+        <rect
+          x="96"
+          y="74"
+          width="40"
+          height="14"
+          rx="4"
+          style={boxStyle('kvcache', 'ch5', '#101818', '#153b3a', '#1f4543', '#4fd1c5')}
+        />
+        <text
+          x="116"
+          y="83.5"
+          textAnchor="middle"
+          fontSize="7.4"
+          fontWeight="700"
+          fill={textFill('kvcache', 'ch5', '#4fd1c5')}
+        >
+          KV
+        </text>
+
+        {/* FFN */}
+        <rect
+          x="151"
+          y="45"
+          width="41"
+          height="28"
+          rx="5"
+          style={boxStyle('ffn', 'ch4', '#181510', '#332712', '#47381f', '#eab354')}
+        />
+        <text
+          x="171.5"
+          y="62"
+          textAnchor="middle"
+          fontSize="8.5"
+          fontWeight="700"
+          fill={textFill('ffn', 'ch4', '#eab354')}
+        >
+          FFN
+        </text>
+
+        {/* Internal connectors */}
+        <line x1="86" y1="59" x2="93" y2="59" stroke="#52504c" strokeWidth="1.1" />
+        <line x1="139" y1="59" x2="151" y2="59" stroke="#52504c" strokeWidth="1.1" />
+        <line x1="199" y1="60" x2="205" y2="60" stroke="#52504c" strokeWidth="1.2" />
+
+        {/* LM Head */}
+        <rect
+          x="205"
+          y="44"
+          width="32"
+          height="32"
+          rx="5"
+          style={boxStyle('lmhead', 'ch4', '#1b1312', '#3b1d18', '#522c26', '#d4735e')}
+        />
+        <text
+          x="221"
+          y="63"
+          textAnchor="middle"
+          fontSize="8.5"
+          fontWeight="700"
+          fill={textFill('lmhead', 'ch4', '#d4735e')}
+        >
+          词表
+        </text>
+
+        {/* Bottom strip: Foundation & Training */}
+        <line x1="72" y1="103" x2="72" y2="94" stroke="#47381f" strokeWidth="1" strokeDasharray="2 2" />
+        <line x1="168" y1="103" x2="168" y2="94" stroke="#234d34" strokeWidth="1" strokeDasharray="2 2" />
+
+        <rect
+          x="4"
+          y="103"
+          width="112"
+          height="23"
+          rx="5"
+          style={boxStyle('foundation', 'ch1', '#181510', '#332712', '#47381f', '#eab354')}
+        />
+        <text
+          x="60"
+          y="117.5"
+          textAnchor="middle"
+          fontSize="8.3"
+          fontWeight="700"
+          fill={textFill('foundation', 'ch1', '#eab354')}
+        >
+          ① 底层基石 / 矩阵
+        </text>
+
+        <rect
+          x="124"
+          y="103"
+          width="113"
+          height="23"
+          rx="5"
+          style={boxStyle('training', 'ch6', '#101a14', '#173824', '#234d34', '#63d48c')}
+        />
+        <text
+          x="180.5"
+          y="117.5"
+          textAnchor="middle"
+          fontSize="8.3"
+          fontWeight="700"
+          fill={textFill('training', 'ch6', '#63d48c')}
+        >
+          ⑥ 训练与对齐
+        </text>
+      </svg>
+
+      {activeNames && (
+        <div className="mini-map-caption">
+          <span className="mini-map-dot" aria-hidden="true" />
+          <span className="mini-map-caption-text">{`当前：${activeNames}`}</span>
+        </div>
+      )}
+    </button>
   );
 }
